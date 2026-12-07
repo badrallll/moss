@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+# large raw data: keep out of git, document in data/README.md
+projects/*/data/raw/*
+!projects/*/data/raw/.gitkeep
+projects/*/03-solution-simulation/output/
