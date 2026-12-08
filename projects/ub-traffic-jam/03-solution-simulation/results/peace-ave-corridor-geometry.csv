@@ -1,0 +1,7 @@
+demand,trips_per_hour,scenario,trips_demanded,trips_completed,not_entered,gridlock_teleports,avg_trip_s,avg_delay_s,avg_speed_kmh
+medium,10286,S0 today,10286,2770,1580,2923,934.6,794.2,23.0
+medium,10286,S3 timing + box (reference),10286,4795,1212,2914,982.1,825.2,20.3
+medium,10286,G1 S3 + left-turn bans at 4 corners,10286,4344,1278,3181,1064.8,907.8,21.1
+medium,10286,G2 S3 + one-way loop clockwise,10286,5298,1076,2612,792.0,653.8,26.3
+medium,10286,G3 S3 + one-way loop anticlockwise,10286,4891,1267,2845,752.8,611.3,26.3
+medium,10286,G4 S3 + left bans + clockwise loop,10286,5094,1112,2658,774.1,634.9,27.2

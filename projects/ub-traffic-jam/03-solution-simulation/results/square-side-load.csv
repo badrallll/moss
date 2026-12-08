@@ -1,0 +1,17 @@
+scenario,group,edges,length_m,trips_planned_through,max_entered_per_edge,avg_cars_on_it,cars_per_100m,stopped_share_pct,avg_speed_kmh
+S0 today,side south (Peace Ave),14,468,3191,182,84.2,18.0,91,1.7
+S0 today,side east,15,609,4698,128,42.1,6.9,87,3.1
+S0 today,side north,16,331,4097,144,67.5,20.4,93,1.3
+S0 today,side west,18,960,3734,94,30.9,3.2,88,4.0
+S0 today,into corner SW,4,98,2108,135,16.3,16.6,94,1.0
+S0 today,into corner SE,4,369,2953,237,71.5,19.4,89,1.9
+S0 today,into corner NE,4,116,3356,127,30.6,26.4,94,0.7
+S0 today,into corner NW,4,6,3371,105,8.2,129.2,96,0.4
+G2 clockwise loop,side south (Peace Ave),12,362,3063,199,28.9,8.0,86,4.5
+G2 clockwise loop,side east,8,347,1608,324,29.5,8.5,83,5.3
+G2 clockwise loop,side north,7,244,1438,324,4.5,1.9,33,25.9
+G2 clockwise loop,side west,16,730,1647,136,5.9,0.8,67,16.5
+G2 clockwise loop,into corner SW,3,11,1787,132,7.3,69.8,95,0.6
+G2 clockwise loop,into corner SE,4,428,2342,220,44.4,10.4,82,3.1
+G2 clockwise loop,into corner NE,3,121,2134,324,5.5,4.5,61,10.9
+G2 clockwise loop,into corner NW,1,21,50,13,0.0,0.2,0,23.1

@@ -1,6 +1,7 @@
 # Stage 2 — Research every jamming section and traffic light
 
-Starts after Stage 1's go decision. One file per hotspot in `hotspots/`,
+**Started 2026-12-08** with a literature-based list: see [candidates.md](candidates.md).
+One file per hotspot in `hotspots/`,
 copied from [`_template-hotspot.md`](_template-hotspot.md) and named
 `<id>-<short-name>.md` (e.g. `J001-peace-ave-x-chinggis-ave.md`).
 

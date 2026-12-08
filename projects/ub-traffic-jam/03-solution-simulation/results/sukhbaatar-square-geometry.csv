@@ -1,0 +1,19 @@
+demand,trips_per_hour,scenario,trips_demanded,trips_completed,not_entered,gridlock_teleports,avg_trip_s,avg_delay_s,avg_speed_kmh
+low,3600,S0 today,3600,2468,129,704,586.0,490.6,22.8
+low,3600,S3 timing + box (reference),3600,3600,0,48,269.2,179.1,26.9
+low,3600,G1 S3 + left-turn bans at 4 corners,3600,3600,0,37,242.8,151.6,28.9
+low,3600,G2 S3 + one-way loop clockwise,3600,3590,0,39,252.4,161.4,30.0
+low,3600,G3 S3 + one-way loop anticlockwise,3600,3364,61,186,467.4,371.9,25.3
+low,3600,G4 S3 + left bans + clockwise loop,3600,3590,0,5,154.3,64.2,33.5
+medium,5143,S0 today,5143,2016,730,1568,1012.1,912.1,16.1
+medium,5143,S3 timing + box (reference),5143,3694,134,821,592.8,499.5,20.9
+medium,5143,G1 S3 + left-turn bans at 4 corners,5143,4436,127,541,716.9,621.9,17.6
+medium,5143,G2 S3 + one-way loop clockwise,5143,4191,156,506,456.0,364.2,26.1
+medium,5143,G3 S3 + one-way loop anticlockwise,5143,3189,386,1043,575.5,476.7,23.1
+medium,5143,G4 S3 + left bans + clockwise loop,5143,3905,179,676,502.7,407.7,25.6
+high,7200,S0 today,7200,1742,1981,2249,1107.1,1001.5,15.0
+high,7200,S3 timing + box (reference),7200,3702,1037,1751,809.1,710.1,16.7
+high,7200,G1 S3 + left-turn bans at 4 corners,7200,3371,1366,1705,1118.9,1013.4,14.7
+high,7200,G2 S3 + one-way loop clockwise,7200,3131,1438,1641,860.2,761.4,19.0
+high,7200,G3 S3 + one-way loop anticlockwise,7200,2875,1527,2025,868.5,762.6,18.1
+high,7200,G4 S3 + left bans + clockwise loop,7200,3110,1384,1856,804.8,697.8,19.4

@@ -45,10 +45,12 @@ def main() -> None:
             print(f"  failed: {e}")
     else:
         sys.exit("All Overpass mirrors failed; try again later.")
-    text = out.read_text(encoding="utf-8", errors="ignore")
-    print(f"Done: {out.stat().st_size / 1e6:.1f} MB, "
-          f"{text.count('<way ')} ways, {text.count('traffic_signals')} traffic signals")
-
+    import xml.etree.ElementTree as ET
+    root = ET.parse(out).getroot()
+    ways = sum(1 for _ in root.iter("way"))
+    signals = sum(1 for n in root.iter("node")
+                  if any(t.get("k") == "highway" and t.get("v") == "traffic_signals" for t in n.findall("tag")))
+    print(f"Done: {out.stat().st_size / 1e6:.1f} MB, {ways} ways, {signals} traffic-signal nodes")
 
 if __name__ == "__main__":
     main()

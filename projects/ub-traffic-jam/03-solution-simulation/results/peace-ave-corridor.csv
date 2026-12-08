@@ -1,0 +1,6 @@
+demand,trips_per_hour,scenario,trips_demanded,trips_completed,not_entered,gridlock_teleports,avg_trip_s,avg_delay_s,avg_speed_kmh
+medium,10286,"S0 today (fixed 90 s, box blocked)",10286,2770,1580,2923,934.6,794.2,23.0
+medium,10286,S1 Webster timing + all-red + green wave,10286,2995,1434,2760,943.3,813.2,21.7
+medium,10286,S2 box junction enforced,10286,5192,920,2787,914.0,743.1,21.9
+medium,10286,S3 S1 + S2,10286,4795,1212,2914,982.1,825.2,20.3
+medium,10286,S4 actuated signals + box enforced,10286,4992,978,2822,898.0,744.4,22.9

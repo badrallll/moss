@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sukhbaatar Square — SUMO simulation</title>
+<style>
+  body{margin:0;font:14px/1.4 system-ui,-apple-system,sans-serif;background:#f8fafc;color:#111827}
+  header{padding:14px 20px 6px}
+  h1{font-size:18px;margin:0 0 4px} .sub{color:#4b5563;font-size:13px}
+  .controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 20px}
+  button,select{font:inherit;padding:6px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer}
+  button.primary{background:#111827;color:#fff;border-color:#111827}
+  input[type=range]{width:260px}
+  .panes{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 20px 20px}
+  .pane{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px}
+  .pane h2{font-size:14px;margin:0 0 6px}
+  canvas{width:100%;display:block;border-radius:6px;background:#fff}
+  .stats{display:flex;gap:18px;font-variant-numeric:tabular-nums;margin-top:8px;font-size:13px}
+  .stats b{font-size:18px;display:block}
+  .legend{display:flex;gap:14px;font-size:12px;color:#4b5563}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .note{color:#6b7280;font-size:12px;padding:0 20px 20px}
+</style></head><body>
+<header>
+  <h1>Sukhbaatar Square ring — today vs. a fix (SUMO simulation)</h1>
+  <div class="sub">Same synthetic traffic in both panes · <span id="lvl"></span> demand · each dot is a car</div>
+</header>
+<div class="controls">
+  <button id="play" class="primary">▶ Play</button>
+  <label>Speed <select id="speed"><option>1</option><option>2</option><option selected>5</option><option>10</option><option>20</option></select>× </label>
+  <input id="seek" type="range" min="0" value="0">
+  <span id="clock" style="font-variant-numeric:tabular-nums">00:00</span>
+  <label>Compare with <select id="right"></select></label>
+  <span class="legend"><span><span class="dot" style="background:#16a34a"></span>moving &gt;20 km/h</span>
+  <span><span class="dot" style="background:#f59e0b"></span>slow 5–20</span>
+  <span><span class="dot" style="background:#dc2626"></span>stopped &lt;5</span>
+  <span><span class="dot" style="background:#111827;width:8px;height:8px;border-radius:2px"></span>traffic light</span></span>
+</div>
+<div class="panes">
+  <div class="pane"><h2 id="tl"></h2><canvas id="cl"></canvas><div class="stats" id="sl"></div></div>
+  <div class="pane"><h2 id="tr"></h2><canvas id="cr"></canvas><div class="stats" id="sr"></div></div>
+</div>
+<div class="note">Model: OpenStreetMap network around Sukhbaatar Square, random trips (no real counts yet), uncalibrated.
+Use it to see <i>how</i> the ring locks up and how each fix changes that — not for exact numbers.
+Built by MOSS (Mongolian Open Source Services) with Eclipse SUMO.</div>
+<script>
+const D = /*DATA*/null;
+const decode = s => { const b = atob(s), n = b.length / 5, out = new Array(n);
+  const v = new DataView(Uint8Array.from(b, c => c.charCodeAt(0)).buffer);
+  for (let i = 0; i < n; i++) out[i] = [v.getInt16(i*5, true), v.getInt16(i*5+2, true), v.getUint8(i*5+4)];
+  return out; };
+const cache = {}; const frame = (k, i) => (cache[k+i] ??= decode(D.scen[k].frames[i]));
+const N = D.scen.S0.frames.length;
+document.getElementById('lvl').textContent = D.level;
+const sel = document.getElementById('right');
+for (const k of Object.keys(D.scen)) if (k !== 'S0') sel.add(new Option(D.scen[k].label, k));
+sel.value = D.scen.G2 ? 'G2' : 'S3';
+const seek = document.getElementById('seek'); seek.max = N - 1;
+const [x0, y0, x1, y1] = D.bbox, W = x1 - x0, H = y1 - y0;
+
+function setup(c) {
+  const r = devicePixelRatio || 1, w = c.clientWidth; c.width = w * r; c.height = w * H / W * r;
+  c.style.height = (w * H / W) + 'px';
+  const bg = document.createElement('canvas'); bg.width = c.width; bg.height = c.height;
+  const g = bg.getContext('2d'), s = c.width / W;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [lanes, pts] of D.roads) {
+    g.strokeStyle = '#d1d5db'; g.lineWidth = Math.max(1, lanes * 3.2 * s);
+    g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((x - x0) * s, (y1 - y) * s)); g.stroke();
+  }
+  g.fillStyle = '#111827';
+  for (const [x, y] of D.tls) g.fillRect((x - x0) * s - 4*r, (y1 - y) * s - 4*r, 8*r, 8*r);
+  return { c, ctx: c.getContext('2d'), bg, s };
+}
+let L, R;
+function layout() { L = setup(document.getElementById('cl')); R = setup(document.getElementById('cr')); draw(); }
+const col = v => v < 5 ? '#dc2626' : v < 20 ? '#f59e0b' : '#16a34a';
+function paint(P, k, statsEl, i) {
+  const { ctx, bg, s, c } = P, r = devicePixelRatio || 1;
+  ctx.drawImage(bg, 0, 0);
+  const f = frame(k, i); let stopped = 0, sum = 0;
+  for (const [x, y, v] of f) {
+    if (v < 5) stopped++; sum += v;
+    ctx.fillStyle = col(v); ctx.beginPath(); ctx.arc((x - x0) * s, (y1 - y) * s, 2.6 * r, 0, 7); ctx.fill();
+  }
+  statsEl.innerHTML = `<span><b>${f.length}</b>cars in area</span><span><b>${f.length ? Math.round(100*stopped/f.length) : 0}%</b>stopped</span><span><b>${f.length ? Math.round(sum/f.length) : 0}</b>avg km/h</span>`;
+}
+let t = Math.min(N - 1, (+(location.hash.match(/t=(\d+)/) || [])[1] || 0) / D.step), playing = false, last = 0;
+function draw() {
+  const i = Math.min(N - 1, Math.floor(t));
+  document.getElementById('tl').textContent = D.scen.S0.label;
+  document.getElementById('tr').textContent = D.scen[sel.value].label;
+  paint(L, 'S0', document.getElementById('sl'), i);
+  paint(R, sel.value, document.getElementById('sr'), i);
+  seek.value = i; const sec = i * D.step;
+  document.getElementById('clock').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+}
+function loop(ts) {
+  if (playing) { const dt = (ts - last) / 1000; t += dt * +document.getElementById('speed').value / D.step;
+    if (t >= N - 1) { t = N - 1; playing = false; document.getElementById('play').textContent = '▶ Play'; } draw(); }
+  last = ts; requestAnimationFrame(loop);
+}
+document.getElementById('play').onclick = e => { playing = !playing; if (playing && t >= N - 1) t = 0;
+  e.target.textContent = playing ? '❚❚ Pause' : '▶ Play'; };
+seek.oninput = () => { t = +seek.value; draw(); };
+sel.onchange = draw;
+addEventListener('resize', layout);
+layout(); requestAnimationFrame(loop);
+</script></body></html>

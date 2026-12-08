@@ -17,7 +17,7 @@ fi
 
 "${NETCONVERT[@]}" --osm-files data/raw/ub.osm \
   --output-file "$OUT/ub.net.xml" \
-  --geometry.remove --roundabouts.guess --ramps.guess \
+  --geometry.remove --roundabouts.guess \
   --junctions.join --tls.guess-signals --tls.discard-simple --tls.join \
   --tls.default-type actuated \
   --keep-edges.by-vclass passenger \

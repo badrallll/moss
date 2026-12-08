@@ -1,0 +1,19 @@
+year,metric,value,unit,source_url
+1975,road plan design population,400000-500000,people,https://openjicareport.jica.go.jp/pdf/12119830_01.pdf
+1998,average travel speed,30-40,km/h,https://documents1.worldbank.org/curated/en/910671624759336006/pdf/Mongolia-Ulaanbaatar-Sustainable-Urban-Transport-Project.pdf
+2000,registered vehicles,40991,vehicles,https://www.adb.org/sites/default/files/linked-documents/55279-001-ssa.pdf
+2000,road network length,344.5,km,https://www.adb.org/sites/default/files/linked-documents/55279-001-ssa.pdf
+2001,average speed on main roads,about 40,km/h,https://openjicareport.jica.go.jp/pdf/11937141_02.pdf
+2007,average speed on main roads,25-30,km/h,https://openjicareport.jica.go.jp/pdf/11937141_02.pdf
+2007,registered vehicles,about 92700,vehicles,https://openjicareport.jica.go.jp/pdf/11937141_02.pdf
+2010,population,1110000,people,https://openjicareport.jica.go.jp/pdf/12119830_01.pdf
+2010,registered vehicles,167809,vehicles,https://openjicareport.jica.go.jp/pdf/12119830_01.pdf
+2011,average travel speed,16-20,km/h,https://documents1.worldbank.org/curated/en/910671624759336006/pdf/Mongolia-Ulaanbaatar-Sustainable-Urban-Transport-Project.pdf
+2019,average speed arterial roads,13,km/h,https://documents1.worldbank.org/curated/en/910671624759336006/pdf/Mongolia-Ulaanbaatar-Sustainable-Urban-Transport-Project.pdf
+2019,average speed peak hours,9,km/h,https://documents1.worldbank.org/curated/en/910671624759336006/pdf/Mongolia-Ulaanbaatar-Sustainable-Urban-Transport-Project.pdf
+2021,road network length,1181.5,km,https://www.adb.org/sites/default/files/linked-documents/55279-001-ssa.pdf
+2021,passenger cars share of vehicles,72,%,https://documents1.worldbank.org/curated/en/099121824023250448/pdf/P17817212a355a0db1a65e1dd71eb9bdc53.pdf
+2023,one-way commute time (6 large districts),57-68,min,https://documents1.worldbank.org/curated/en/099738104072630625/pdf/IDU-899ceb58-b910-449f-a934-0aec1053f796.pdf
+2023,congestion level before/after 20-day odd-even plates (workdays),86-92 -> 52,%,https://ubn.mn/p/49365
+2025,population,1796000,people,https://www.1212.mn/uploads/1781267295273-Yearbook_2025.pdf
+2026,worst-day speed (late October),3-5,km/h,https://www.mongoliaweekly.org/post/ulaanbaatar-traffic-at-walking-pace-as-mayor-wins-party-post

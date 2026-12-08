@@ -23,5 +23,14 @@ then test fixes (signal timing, lane changes, turn bans, bus lanes, …) and
 compare before/after.
 **Deliverable:** simulated UB map showing jams today vs. with each fix.
 
+## Base network (built 2026-12-08)
+
+![UB road network](data/processed/ub-network.png)
+
+From OpenStreetMap via SUMO: 53,551 road segments, 21,560 junctions, **91 signalised
+junctions** (77 signal programs). OSM is missing many of UB's traffic lights and has no
+real signal timings yet — see [data gaps](data/README.md#known-gaps).
+Rebuild: `scripts/fetch_ub_osm.py` → `scripts/build_sumo_net.sh` → `scripts/plot_net.py`.
+
 ## Data
 See [data/README.md](data/README.md). Scripts in [scripts/](scripts/).

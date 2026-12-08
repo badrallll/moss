@@ -1,0 +1,16 @@
+demand,trips_per_hour,scenario,trips_demanded,trips_completed,not_entered,gridlock_teleports,avg_trip_s,avg_delay_s,avg_speed_kmh
+low,3600,"S0 today (fixed 90 s, box blocked)",3600,2468,129,704,586.0,490.6,22.8
+low,3600,S1 Webster timing + all-red + green wave,3600,3130,59,309,410.7,317.6,24.3
+low,3600,S2 box junction enforced,3600,3453,7,256,485.7,393.6,23.2
+low,3600,S3 S1 + S2,3600,3600,0,48,269.2,179.1,26.9
+low,3600,S4 actuated signals + box enforced,3600,3600,0,158,437.8,346.6,24.4
+medium,5143,"S0 today (fixed 90 s, box blocked)",5143,2016,730,1568,1012.1,912.1,16.1
+medium,5143,S1 Webster timing + all-red + green wave,5143,2375,577,1372,658.6,565.9,23.0
+medium,5143,S2 box junction enforced,5143,4021,157,655,468.9,373.4,22.0
+medium,5143,S3 S1 + S2,5143,3694,134,821,592.8,499.5,20.9
+medium,5143,S4 actuated signals + box enforced,5143,3638,258,871,542.7,446.3,23.5
+high,7200,"S0 today (fixed 90 s, box blocked)",7200,1742,1981,2249,1107.1,1001.5,15.0
+high,7200,S1 Webster timing + all-red + green wave,7200,1631,2037,2246,1198.4,1091.7,15.7
+high,7200,S2 box junction enforced,7200,3391,1270,1748,873.6,773.7,16.2
+high,7200,S3 S1 + S2,7200,3702,1037,1751,809.1,710.1,16.7
+high,7200,S4 actuated signals + box enforced,7200,3559,1216,1831,847.7,743.8,17.1
