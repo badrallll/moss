@@ -33,6 +33,13 @@
   a reaction time of 0.9 s instead of 1.0 s removes the deadlocks. The west half (J05–J13)
   never congests at any demand, so it needs local fixes before the demand level can be fitted.
 
+- **[3D city model](city-3d/)** (2026-12-14) — low-poly 3D Ulaanbaatar from OSM: 244,163 buildings,
+  24,669 roads, the 19 hotspots. Each building is screened: 187 stand in the strip a main road would need
+  for +1 lane each way + sidewalk within 500 m of a hotspot; 368 schools/hospitals/markets/malls feed
+  traffic near hotspots. Heights are real for only 3,783 buildings (1.5 %); the rest are estimated.
+  Build: `uv run --with osmium scripts/fetch_ub_buildings.py` → `python3 scripts/build_city_3d.py`;
+  view: `cd 03-solution-simulation/city-3d && python3 -m http.server 8765`, open http://127.0.0.1:8765.
+
 ## Fix types to test
 Signal retiming / coordination (green wave), adaptive signals, turn bans,
 lane re-marking, bus lanes, removing parking at hotspots, junction redesign.

@@ -6,3 +6,5 @@ __pycache__/
 projects/*/data/raw/*
 !projects/*/data/raw/.gitkeep
 projects/*/03-solution-simulation/output/
+# generated 3D city data (rebuild: scripts/build_city_3d.py)
+projects/*/03-solution-simulation/city-3d/*.json
