@@ -1,0 +1,13 @@
+route_id,direction,from_junction,to_junction,origin_latlon,destination_latlon,distance_m,route_summary,day,depart_local,typical_s,typical_min_s,typical_max_s,source,collected,usable
+R1,EB,J05,J13,"47.9153360,106.8974996","47.91677,106.91625",1428,Peace Avenue/AH3,Mon 2026-12-14,08:30,480,300,840,firecrawl-maps directions (traffic model),2026-12-11,yes
+R1,EB,J05,J13,"47.9153360,106.8974996","47.91677,106.91625",1428,Peace Avenue/AH3,Mon 2026-12-14,18:00,600,420,960,firecrawl-maps directions (traffic model),2026-12-11,yes
+R1,EB,J05,J13,"47.9153360,106.8974996","47.91677,106.91625",1428,Peace Avenue/AH3,Mon 2026-12-14,03:00,240,120,360,firecrawl-maps directions (traffic model),2026-12-11,yes
+R2,EB,J13,J01,"47.91677,106.91625","47.9188076,106.9410743",1888,AH3,Mon 2026-12-14,08:30,540,300,960,firecrawl-maps directions (traffic model),2026-12-11,yes
+R2,EB,J13,J01,"47.91677,106.91625","47.9188076,106.9410743",1888,AH3,Mon 2026-12-14,18:00,720,480,1200,firecrawl-maps directions (traffic model),2026-12-11,yes
+R2,EB,J13,J01,"47.91677,106.91625","47.9188076,106.9410743",1888,AH3,Mon 2026-12-14,03:00,240,180,420,firecrawl-maps directions (traffic model),2026-12-11,yes
+R3,EB,J05,J01,"47.9153360,106.8974996","47.9188076,106.9410743",3279,AH3,Mon 2026-12-14,08:30,960,600,1680,firecrawl-maps directions (traffic model),2026-12-11,yes
+R3,EB,J05,J01,"47.9153360,106.8974996","47.9188076,106.9410743",3279,AH3,Mon 2026-12-14,18:00,1320,960,2100,firecrawl-maps directions (traffic model),2026-12-11,yes
+R3,EB,J05,J01,"47.9153360,106.8974996","47.9188076,106.9410743",3279,AH3,Mon 2026-12-14,03:00,480,300,720,firecrawl-maps directions (traffic model),2026-12-11,yes
+R4,WB,J13,J05,"47.91677,106.91625","47.9153360,106.8974996",2309,Peace Avenue + detour (Partizan/Seoul),Mon 2026-12-14,08:30,600,420,960,firecrawl-maps directions (traffic model),2026-12-11,no - point on EB side; route detours
+R5,WB,J01,J13,"47.9188076,106.9410743","47.91677,106.91625",2240,Peace Avenue with U-turn,Mon 2026-12-14,08:30,840,540,1440,firecrawl-maps directions (traffic model),2026-12-11,no - point on EB side; U-turn
+R6,WB,J01,J05,"47.9188076,106.9410743","47.9153360,106.8974996",4368,U-turn + Seoul St,Mon 2026-12-14,08:30,1440,960,2400,firecrawl-maps directions (traffic model),2026-12-11,no - point on EB side; detour
