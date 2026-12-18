@@ -35,7 +35,7 @@ import sumolib  # noqa: E402
 
 SRC = "03-solution-simulation/output/corridor"
 NET = os.environ.get("CAL_NET", f"{SRC}/base.net.xml")
-BASE_ROUTES = f"{SRC}/medium.rou.xml"
+BASE_ROUTES = os.environ.get("CAL_ROUTES", f"{SRC}/medium.rou.xml")
 OBS = "data/observed/peace-ave-traveltimes.csv"
 OUT = "03-solution-simulation/output/calibration"
 RES = os.environ.get("CAL_RES", "03-solution-simulation/results/calibration-demand-sweep.csv")
@@ -194,7 +194,7 @@ def main():
                 med = statistics.median(ts) if ts else math.nan
                 row = {"config": TAG or "default", "seed": seed, "factor": f, "trips_per_h": round(n * 3600 / 3600), "route": rid,
                        "probes": len(ts), "probes_teleported": tele[rid],
-                       "sim_median_s": round(med), "sim_p85_s": round(sorted(ts)[int(0.85 * (len(ts) - 1))]) if ts else "",
+                       "sim_median_s": round(med) if ts else "", "sim_p85_s": round(sorted(ts)[int(0.85 * (len(ts) - 1))]) if ts else "",
                        "obs_0830_s": obs.get((rid, "08:30")), "obs_1800_s": obs.get((rid, "18:00")),
                        "obs_0300_s": obs.get((rid, "03:00"))}
                 for k in ("0830", "1800", "0300"):
