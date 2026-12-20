@@ -27,6 +27,7 @@ Template: [docs/project-template.md](docs/project-template.md)
 | # | Project | Stage | Folder |
 |---|---|---|---|
 | 001 | UB traffic jam problem | 1 — Understand | [projects/ub-traffic-jam](projects/ub-traffic-jam) |
+| 002 | UB winter air pollution | 1 — Understand | [projects/ub-winter-air](projects/ub-winter-air) |
 
 [![UB traffic simulation: Peace Ave today vs a one-way loop round Sukhbaatar Square](projects/ub-traffic-jam/03-solution-simulation/results/media/corridor-today-vs-loop-20min.png)](projects/ub-traffic-jam#simulation)
 

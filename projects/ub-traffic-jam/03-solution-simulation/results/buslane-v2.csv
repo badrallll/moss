@@ -1,0 +1,16 @@
+scenario,demand_share,spread,routed_car_trips,seed,car_trips,bus_trips,trips_completed,avg_delay_s,avg_speed_kmh,gridlock_teleports,collisions
+L0 no bus lane (cars use it),0.6,1.0,6130,1,6130,120,3283,671.5,25.8,1333,0
+L0 no bus lane (cars use it),0.6,1.0,6130,2,6130,120,3510,712.8,25.0,1278,1
+L0 no bus lane (cars use it),0.6,1.0,6130,3,6130,120,3163,724.5,25.8,1474,0
+L1 bus lane kept clear (today),0.6,1.0,6127,1,6130,120,3528,628.2,26.7,1149,1
+L1 bus lane kept clear (today),0.6,1.0,6127,2,6130,120,3609,582.6,27.0,1049,0
+L1 bus lane kept clear (today),0.6,1.0,6127,3,6130,120,3430,563.7,28.0,1164,0
+L2 L1 + box kept clear,0.6,1.0,6127,1,6130,120,4305,495.5,28.0,1026,0
+L2 L1 + box kept clear,0.6,1.0,6127,2,6130,120,4327,511.7,27.9,1042,0
+L2 L1 + box kept clear,0.6,1.0,6127,3,6130,120,4333,537.9,27.7,1052,0
+L3 L2 + peak spread 60->90 min,0.6,1.5,6127,1,6130,180,4933,594.0,27.9,986,0
+L3 L2 + peak spread 60->90 min,0.6,1.5,6127,2,6130,180,4731,710.5,25.8,1265,0
+L3 L2 + peak spread 60->90 min,0.6,1.5,6127,3,6130,180,4828,603.0,26.9,1012,0
+L4 L2 + 20% fewer cars,0.48,1.0,4923,1,4925,120,3787,585.7,27.2,810,0
+L4 L2 + 20% fewer cars,0.48,1.0,4923,2,4925,120,4023,537.9,27.0,699,0
+L4 L2 + 20% fewer cars,0.48,1.0,4923,3,4925,120,3948,524.6,28.0,711,0
