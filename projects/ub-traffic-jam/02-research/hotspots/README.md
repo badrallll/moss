@@ -29,7 +29,7 @@ Yellow box junctions are reported to have been painted in 2026, after these imag
 ⚠ J02 and J12: the point in `hotspots.csv` is not on the real junction or road; it needs moving before the images mean anything.
 
 Main findings so far:
-- **Buses stopping right before the stop line** take a lane at J13, J14, J01 (and J04 far side). Moving stops past the junction is cheap; it is in the what-if study (`scripts/study_whatif_v2.py`).
+- **Buses stopping right before the stop line** take a lane at J13, J14, J01 (and J04 far side). Moving stops past the junction is cheap; tested in the [what-if study](../../03-solution-simulation/whatif-v2.md): no clear effect yet with a simplified bus model.
 - **Short links between signals spill back**: J13↔J16 and J18→J17 on Sukhbaatar Square, J05 to the junction 250 m south.
 - **Some queues start elsewhere**: J07 (head of queue further west), J10 (bottleneck 215 m south of the bridge).
 - **Route points in `data/observed/peace-ave-traveltimes.csv`** start ≈205 m east of J05 and end ≈160 m west of J01, so travel times skip both end junctions.
