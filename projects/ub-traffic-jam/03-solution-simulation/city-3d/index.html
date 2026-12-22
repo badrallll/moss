@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0e1217;--panel:#151b23ee;--ink:#e9edf2;--dim:#9aa6b4;--line:#2a3340;
---red:#ef4b3c;--orange:#f39a33;--yellow:#f2d14b;--blue:#59a8e8;--grey:#c9ccd1}
+--red:#ef4b3c;--orange:#f39a33;--yellow:#f2d14b;--blue:#59a8e8;--grey:#c9ccd1;--teal:#1ec8aa}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
@@ -33,6 +33,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
 .hs{display:grid;gap:6px}
 .hs button{display:flex;gap:10px;align-items:center;width:100%}
 .hs b{color:var(--red);min-width:2.4em}
+.fb b{color:var(--teal)!important}
 .hs .c{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
 #info{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 #info table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -61,6 +62,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline
   <h2>Layers</h2>
   <div id="layers"></div>
 
+  <h2>What-if: footbridges</h2>
+  <p class="note">Proposed pedestrian bridges in place of signalised zebra crossings: two mid-block on Peace Ave, and at Sukhbaatar Square's south (Peace Ave) and north (Sambuu St) corners. Click to fly there and see the simulated effect.</p>
+  <div class="hs fb" id="fb"></div>
+
   <h2>Hotspots</h2>
   <p class="note">Count = flagged buildings (red + yellow) within the hotspot radius. Click to fly there.</p>
   <div class="hs" id="hs"></div>
@@ -87,12 +92,51 @@ const CAT = [
   {k:4, label:'Traffic generator elsewhere', col:[89,168,232], on:true},
 ];
 const EXTRA_LAYERS = [
+  {k:'fb', label:'Proposed footbridges (what-if)', col:[30,200,170], on:true},
   {k:'roads', label:'Roads (width = lanes)', col:[230,233,238], on:true},
   {k:'strip', label:'Widening strip near hotspots', col:[239,75,60], on:false},
   {k:'hot', label:'Hotspots and 500 m radius', col:[255,90,90], on:true},
 ];
 const HW = ['Motorway / trunk','Primary','Secondary','Tertiary','Local street','Service road'];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Proposed footbridges (what-if, 2026-12-22). Each replaces signalised zebra crossings in OSM:
+// a/b = the two halves of a crossing, or c = a single crossing node (axis = square to the road).
+// The span is stretched at load time to clear the carriageways of `road` in roads.json.
+const PEACE = /тайв/i, SAMBUU = /Самбуу/i;
+const GROUPS = {
+  corridor: {title:'Peace Ave, between J05 and J13', result:'Both bridges: 73 % / 52 % trips done vs 70 % / 54 % without (40 % / 60 % car demand). No measurable corridor effect: the jams come from J13, J16, J01 and bus stops, not these two lights.',
+    note:'SUMO Peace Ave model v2, 3 seeds, car demand 40 % and 60 % of 10,286 trips/h. No pedestrians in this run: gain for cars only. Details: footbridge-v2.md.'},
+  south: {title:'Sukhbaatar Square, south side (Peace Ave at J13 and J16)', result:'With heavy foot traffic (600 people/h per crossing) and 60 % car demand, people crossing here at street level push trips done down to 49 %. South bridges bring it back to 55 % (gridlock −17 %), the no-pedestrian level. At 200 people/h or 40 % car demand: within noise. Bridges alone remove the pedestrian delay but do not unlock J13/J16. With a package for the two junctions (box kept clear, westbound bus stop moved past J13, J13/J16 signals coordinated) plus these bridges: trips done 49 → 72 %, J13 +57 % and J16 +49 % vehicles through (sw-se-package.md).',
+    note:'SUMO model v2 with pedestrians crossing at the square corners (200 or 600 people/h per crossing), 3 seeds, car demand 40 % and 60 %. Details: square-footbridges.md.'},
+  north: {title:'Sukhbaatar Square, north side (Sambuu St)', result:'With heavy foot traffic (600 people/h per crossing) and 60 % car demand: trips done 49 % today → 54 % with north bridges (55 % with south and north together). At 200 people/h or 40 % car demand: within noise. Pedestrian counts on these crossings are not measured yet.',
+    note:'SUMO model v2 with pedestrians crossing at the square corners (200 or 600 people/h per crossing), 3 seeds, car demand 40 % and 60 %. Details: square-footbridges.md.'},
+};
+const BRIDGES = [
+  {id:'FB-W', g:'corridor', road:PEACE, name:'Peace Ave at Namnansuren St', site:'Peace Ave ~106.9024 E',
+   osm:['1247498089','8047231661'], a:[106.9024728, 47.9158172], b:[106.9024569, 47.9159026],
+   result:'Bridge here only (vs actuated lights, no bridge): trips done 70→74 % at 40 % demand, 54→53 % at 60 %. Within seed noise.'},
+  {id:'FB-E', g:'corridor', road:PEACE, name:'Peace Ave at Tserendorj St', site:'Peace Ave ~106.9064 E',
+   osm:['8995081815','8995081814'], a:[106.9064382, 47.9161589], b:[106.9064224, 47.9162375],
+   result:'Bridge here only (vs actuated lights, no bridge): delay 646→590 s and trips done 70→74 % at 40 % demand; 54→51 % at 60 %. Within seed noise.'},
+  {id:'S1', g:'south', road:PEACE, name:'Peace Ave, J13 west leg', site:'J13 (Peace Ave / Chinggis Ave / Sükhbaatar St)',
+   osm:['8420678186','8420678184'], a:[106.915653, 47.9168422], b:[106.9156501, 47.916755]},
+  {id:'S2', g:'south', road:PEACE, name:'Peace Ave, J13 east leg', site:'J13, beside the square',
+   osm:['8420520244','1245746484'], a:[106.9166564, 47.9168697], b:[106.916709, 47.9166192]},
+  {id:'S3', g:'south', road:PEACE, name:'Peace Ave, J16 west leg', site:'J16 (Peace Ave / University St / Olympic St)',
+   osm:['8420542689','8420542699'], a:[106.9194686, 47.9171633], b:[106.9195073, 47.9170748]},
+  {id:'S4', g:'south', road:PEACE, name:'Peace Ave, J16 east leg', site:'J16, east side',
+   osm:['8995093057','8995093058'], a:[106.9200508, 47.9172319], b:[106.9200755, 47.9171541]},
+  {id:'N1', g:'north', road:SAMBUU, name:'Sambuu St, NW corner west leg', site:'NW corner (Sambuu St / Sükhbaatar St)',
+   osm:['9065258159'], c:[106.9153534, 47.9221076]},
+  {id:'N2', g:'north', road:SAMBUU, name:'Sambuu St, NW corner east leg', site:'NW corner, beside the square',
+   osm:['9065258157'], c:[106.9157453, 47.9220486]},
+  {id:'N3', g:'north', road:SAMBUU, name:'Sambuu St, NE corner west leg', site:'NE corner (Sambuu St / University St)',
+   osm:['8962539123'], c:[106.9181793, 47.9222024]},
+  {id:'N4', g:'north', road:SAMBUU, name:'Sambuu St, NE corner east leg', site:'NE corner, east side',
+   osm:['9065258188'], c:[106.9187015, 47.9222475]},
+];
+const FB = {clear: 5.5, deck: 0.9, width: 3.2, rail: 1.1, stairL: 9, stairW: 2.6, margin: 2.5};
 
 let total = 0;
 async function getJSON(url){
@@ -142,6 +186,7 @@ function decodeR(r){
   B.cat.forEach((c, i) => { if(c === 1 || c === 3) hsCount[B.hot[i]]++; });
   $('hs').innerHTML = meta.hotspots.map((h, i) => `<button data-i="${i}"><b>${esc(h.id)}</b><span>${esc(h.name)}</span><span class="c">${hsCount[i]}</span></button>`).join('');
 
+  const roadW = i => R.lanes[i] * meta.lane_w;
   const toLL = (x, y) => [O[0] + x / (Math.cos(O[1]*Math.PI/180)*111320), O[1] + y / 110574];
   $('hs').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return; const h = meta.hotspots[+b.dataset.i];
@@ -152,10 +197,95 @@ function decodeR(r){
     showHot(+b.dataset.i);
   });
 
+  // ---- footbridge geometry (metres, same offsets as the model) ----
+  const toXY = (lon, lat) => [(lon - O[0]) * Math.cos(O[1]*Math.PI/180) * 111320, (lat - O[1]) * 110574];
+  // the road by name, plus unnamed trunk/primary carriageways (OSM leaves some halves unnamed)
+  const roadsOf = re => paths.map((p, i) => i).filter(i => re.test(R.names[R.name[i]] || '') || (R.cls[i] <= 1 && !R.names[R.name[i]]));
+  const named = re => paths.map((p, i) => i).filter(i => re.test(R.names[R.name[i]] || ''));
+  const fbParts = [], fbRails = [];
+  BRIDGES.forEach(fb => {
+    const peace = roadsOf(fb.road);
+    let mx, my, ux, uy;
+    if(fb.a){
+      const A = toXY(...fb.a), Bp = toXY(...fb.b);
+      mx = (A[0] + Bp[0]) / 2; my = (A[1] + Bp[1]) / 2;
+      ux = Bp[0] - A[0]; uy = Bp[1] - A[1];                                                     // across the road
+    } else {                                                                                   // square to the nearest segment
+      [mx, my] = toXY(...fb.c); let best = Infinity;
+      for(const i of named(fb.road)) for(let j = 1; j < paths[i].length; j++){
+        const [x1, y1] = paths[i][j-1], [x2, y2] = paths[i][j], dx = x2-x1, dy = y2-y1, L2 = dx*dx + dy*dy || 1;
+        const f = Math.max(0, Math.min(1, ((mx-x1)*dx + (my-y1)*dy) / L2)), d = Math.hypot(x1 + f*dx - mx, y1 + f*dy - my);
+        if(d < best){ best = d; ux = -dy; uy = dx; }
+      }
+    }
+    const L = Math.hypot(ux, uy); ux /= L; uy /= L;
+    const vx = -uy, vy = ux;                                                                     // along the road
+    // where the bridge axis crosses each Peace Ave carriageway, +/- half its width
+    const iv = [];
+    for(const i of peace){
+      const p = paths[i], hw = roadW(i) / 2;
+      for(let j = 1; j < p.length; j++){
+        const [x1, y1] = p[j-1], [x2, y2] = p[j];
+        const d1 = (x1-mx)*vx + (y1-my)*vy, d2 = (x2-mx)*vx + (y2-my)*vy;   // signed distance along road
+        if(d1 * d2 > 0) continue;
+        const f = d1 / (d1 - d2), t = (x1 + f*(x2-x1) - mx)*ux + (y1 + f*(y2-y1) - my)*uy;
+        if(Math.abs(t) > 60) continue;
+        iv.push([t - hw, t + hw]);
+      }
+    }
+    // grow from the carriageway nearest the crossing through neighbours (gap <= 8 m = a median),
+    // so slip roads and the other legs of a junction are not swallowed
+    let lo = -14, hi = 14;
+    if(iv.length){
+      iv.sort((p, q) => Math.min(Math.abs(p[0]), Math.abs(p[1]), p[0] <= 0 && p[1] >= 0 ? 0 : 1e9)
+                      - Math.min(Math.abs(q[0]), Math.abs(q[1]), q[0] <= 0 && q[1] >= 0 ? 0 : 1e9));
+      [lo, hi] = iv[0];
+      for(let grew = true; grew;){
+        grew = false;
+        for(const [a, b] of iv){
+          if(a < lo && b >= lo - 8){ lo = a; grew = true; }
+          if(b > hi && a <= hi + 8){ hi = b; grew = true; }
+        }
+      }
+    }
+    lo -= FB.margin; hi += FB.margin; fb.span = Math.round(hi - lo);
+    const P = (t, s) => [mx + ux*t + vx*s, my + uy*t + vy*s];
+    const rect = (t0, t1, s0, s1, z) => [P(t0,s0), P(t1,s0), P(t1,s1), P(t0,s1)].map(q => [q[0], q[1], z]);
+    const w = FB.width / 2, top = FB.clear;
+    fbParts.push({fb, kind:'deck', poly: rect(lo, hi, -w, w, top), h: FB.deck});
+    // stair runs along the pavement on each side, plus a pier under each end of the deck
+    for(const [t, dir] of [[lo, -1], [hi, 1]]){
+      fbParts.push({fb, kind:'stair', poly: rect(t, t + dir*FB.stairW, -w, -w - FB.stairL, 0), h: top + FB.deck});
+      fbParts.push({fb, kind:'pier', poly: rect(t - 0.4, t + 0.4, -0.4, 0.4, 0), h: top});
+    }
+    for(const s of [-w, w]) fbRails.push({fb, path: [P(lo, s), P(hi, s)].map(q => [q[0], q[1], top + FB.deck + FB.rail])});
+    fb.x = mx; fb.y = my; fb.ux = ux; fb.uy = uy;
+  });
+  $('fb').innerHTML = Object.entries(GROUPS).map(([g, G]) => `<p class="note" style="margin:8px 0 2px">${esc(G.title)}</p>` +
+    BRIDGES.map((f, i) => f.g !== g ? '' : `<button data-i="${i}"><b>${esc(f.id)}</b><span>${esc(f.name)}</span><span class="c">${f.span} m</span></button>`).join('')).join('');
+  function showFB(i){
+    const f = BRIDGES[i];
+    $('info').innerHTML = `<span class="flag" style="background:var(--teal)">Proposal (what-if)</span><h2>${esc(f.id)} · ${esc(f.name)}</h2>
+      <table><tr><td>Replaces</td><td>Signalised zebra crossing, ${esc(f.site)} (OSM ${f.osm.map(esc).join(', ')})</td></tr>
+      <tr><td>Span</td><td>${f.span} m, ${FB.clear} m clear above the road, ${FB.width} m wide</td></tr>
+      <tr><td>Stairs</td><td>One run each side along the pavement (ramps or lifts would be needed for wheelchairs and prams)</td></tr></table>
+      ${f.result ? `<p style="margin-top:10px">${f.result}</p>` : ''}<p style="margin-top:10px">${GROUPS[f.g].result}</p>
+      <p class="note">${GROUPS[f.g].note}</p>`;
+  }
+  $('fb').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return; const f = BRIDGES[+b.dataset.i];
+    const [lon, lat] = toLL(f.x, f.y);
+    const bearing = -Math.atan2(f.uy, f.ux) * 180 / Math.PI;   // look along the road, bridge across the view
+    viewState = {...viewState, longitude: lon, latitude: lat, zoom: 18.6, pitch: 62, bearing,
+      transitionDuration: 1400, transitionInterpolator: new deck.FlyToInterpolator()};
+    if(vis.hot){ vis.hot = false; const cb = document.querySelector('#layers input[data-k="hot"]'); if(cb) cb.checked = false; render(); }
+    dk.setProps({initialViewState: viewState});
+    showFB(+b.dataset.i);
+  });
+
   const idx = Array.from({length: B.n}, (_, i) => i);
   const ridx = Array.from({length: paths.length}, (_, i) => i);
   const mainNear = ridx.filter(i => R.cls[i] <= 2 && paths[i].some(p => meta.hotspots.some(h => Math.hypot(p[0]-h.x, p[1]-h.y) < HR)));
-  const roadW = i => R.lanes[i] * meta.lane_w;
   const roadCol = [[250,250,252],[236,238,242],[214,218,226],[170,176,186],[105,112,122],[78,84,94]];
   const common = {coordinateSystem: deck.COORDINATE_SYSTEM.METER_OFFSETS, coordinateOrigin: [O[0], O[1], 0]};
 
@@ -203,6 +333,18 @@ function decodeR(r){
       material: {ambient: .45, diffuse: .6, shininess: 8},
       pickable: true, autoHighlight: true, highlightColor: [255,255,255,140],
       onClick: o => showB(o.object), updateTriggers: {getFillColor: 1}}));
+    if(vis.fb){
+      const col = {deck:[30,200,170,255], stair:[22,160,138,255], pier:[120,130,140,255]};
+      L.push(new deck.SolidPolygonLayer({...common, id:'fbp', data: fbParts, getPolygon: d => d.poly,
+        extruded: true, getElevation: d => d.h, getFillColor: d => col[d.kind],
+        material: {ambient: .5, diffuse: .6}, pickable: true, autoHighlight: true,
+        onClick: o => showFB(BRIDGES.indexOf(o.object.fb))}));
+      L.push(new deck.PathLayer({...common, id:'fbr', data: fbRails, getPath: d => d.path,
+        getWidth: 0.12, widthUnits: 'meters', widthMinPixels: 1, getColor: [210,255,245]}));
+      L.push(new deck.TextLayer({...common, id:'fbt', data: BRIDGES, getPosition: f => [f.x, f.y, FB.clear + 14],
+        getText: f => f.id, getSize: 14, getColor: [10,30,28], fontWeight: 800, fontFamily: 'Manrope, sans-serif',
+        background: true, getBackgroundColor: [30,200,170,235], backgroundPadding: [4,2], billboard: true}));
+    }
     if(vis.hot){
       L.push(new deck.ScatterplotLayer({...common, id:'hr', data: meta.hotspots, getPosition: h => [h.x, h.y],
         getRadius: HR, stroked: true, filled: true, getFillColor: [255,90,90,14], getLineColor: [255,90,90,160], lineWidthMinPixels: 1.5}));
@@ -224,6 +366,7 @@ function decodeR(r){
       let t = '';
       if(layer.id === 'bld'){ const i = object; t = (B.names[B.name[i]] || B.types[B.type[i]]) + ` · ${B.h[i]} m`; }
       else if(layer.id === 'roads') t = R.names[R.name[object]] || HW[R.cls[object]];
+      else if(layer.id === 'fbp') t = `${object.fb.id} ${object.fb.name} (proposal)`;
       else if(layer.id === 'hc') t = hotLabel(meta.hotspots.indexOf(object));
       tip.textContent = t; tip.style.display = t ? 'block' : 'none'; tip.style.left = (x + 14) + 'px'; tip.style.top = (y + 14) + 'px';
     }});
