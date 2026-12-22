@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гүүр: Ханз сурах</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <a class="brand" href="../index.html">Гүүр</a>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<script src="data/kanji.js"></script>
+<script src="data/kanji-n4.js"></script>
+<script src="data/kanji-n3.js"></script>
+<script src="data/hanzi-hsk1.js"></script>
+<script src="level.js"></script>
+<script>document.write(`<script src="third-party/${window.LANG === 'zh' ? 'makemeahanzi' : 'kanjivg'}/strokes.js"><\/script>`);</script>
+<script src="voice.js"></script>
+<script src="kanji.js"></script>
+</body>
+</html>

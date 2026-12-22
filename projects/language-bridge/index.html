@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гүүр: монголоор хэл сур</title>
+<meta name="description" content="Япон, хятад, англи хэлийг монголоор, үнэгүй сурах нээлттэй эхийн төсөл.">
+<link rel="stylesheet" href="exam-sim/style.css">
+<style>
+  .home { max-width: 1080px; margin: 0 auto; padding: 56px 24px 64px; }
+  .home h1 { font-size: clamp(32px, 5vw, 50px); max-width: 15em; }
+  .lead { font-size: 19px; max-width: 38em; margin-top: 16px; }
+  .order { margin-top: 20px; background: var(--paper); border: 1px solid var(--line); padding: 28px 32px 30px; }
+  .order h2, .langs h2 { font-size: 22px; }
+  .line3 { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 16px; }
+  .words { display: flex; gap: 8px; flex-wrap: wrap; }
+  .words span { min-width: 128px; text-align: center; padding: 7px 14px; border-radius: 5px; font-size: 21px; }
+  .who1 { background: #e3e8ef; } .what { background: #f6e2b8; } .does { background: #bfd6f2; }
+  .key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; font-size: 15px; }
+  .key i { display: inline-block; width: 15px; height: 15px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+  .langs { margin-top: 40px; }
+  .lang { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px 36px; padding: 28px 0; border-top: 1px solid #b9c1cc; }
+  .langs h2 + .lang { margin-top: 18px; }
+  .lang h3 { font-size: 27px; line-height: 1.2; }
+  .lang h3 + p { margin-top: 4px; }
+  .go { display: grid; gap: 12px; }
+  .go > div { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+  .go .btn { text-decoration: none; padding: 7px 16px; min-width: 88px; text-align: center; }
+  .foot2 { margin-top: 32px; max-width: 46em; }
+  .foot2 p + p { margin-top: 10px; }
+  @media (max-width: 720px) { .home { padding: 32px 18px 48px; } .lang { grid-template-columns: minmax(0, 1fr); } .order { padding: 20px 16px; } .line3 { grid-template-columns: minmax(0, 1fr); gap: 5px; } .words { flex-wrap: nowrap; gap: 5px; } .words span { min-width: 0; flex: 1; padding: 7px 4px; font-size: 17px; } }
+</style>
+</head>
+<body>
+<main class="home">
+  <h1>Гүүр: шинэ хэлийг монголоор сур</h1>
+  <p class="lead">Япон, хятад, англи хэлний жишиг шалгалт, ханз, дэлгэрэнгүй заавар. Үнэгүй, бүртгэлгүй, нээлттэй эхийн төсөл.</p>
+  <p id="again" hidden></p>
+
+  <section class="langs">
+    <h2>Хэлээ сонго</h2>
+    <div class="lang"><div><h3>Япон хэл</h3><p>JLPT, NAT-TEST</p></div><div class="go">
+      <div><a class="btn" href="exam-sim/index.html?level=n5">N5</a><a href="exam-sim/index.html?level=n5">Шалгалт, 67 асуулт</a><a href="exam-sim/kanji.html?level=n5">97 ханз</a><a href="exam-sim/notes.html?level=n5">Дэвтэр</a><a href="exam-sim/guide.html?level=n5">Заавар</a></div>
+      <div><a class="btn" href="exam-sim/index.html?level=n4">N4</a><a href="exam-sim/index.html?level=n4">Шалгалт, 85 асуулт</a><a href="exam-sim/kanji.html?level=n4">192 ханз</a><a href="exam-sim/notes.html?level=n4">Дэвтэр</a><a href="exam-sim/guide.html?level=n4">Заавар</a></div>
+      <div><a class="btn" href="exam-sim/index.html?level=n3">N3</a><a href="exam-sim/index.html?level=n3">Шалгалт, 102 асуулт</a><a href="exam-sim/kanji.html?level=n3">307 ханз</a><a href="exam-sim/notes.html?level=n3">Дэвтэр</a><a href="exam-sim/guide.html?level=n3">Заавар</a></div>
+      <div><a href="exam-sim/interview.html?level=n5">Визийн ярилцлагын дадлага</a></div></div></div>
+    <div class="lang"><div><h3>Хятад хэл</h3><p>HSK 3.0, 2026 оны шинэ шалгалт</p></div><div class="go">
+      <div><a class="btn" href="exam-sim/index.html?level=hsk1">HSK 1</a><a href="exam-sim/index.html?level=hsk1">Шалгалт, 40 асуулт</a><a href="exam-sim/kanji.html?level=hsk1">246 ханз</a><a href="exam-sim/notes.html?level=hsk1">Дэвтэр</a><a href="exam-sim/guide.html?level=hsk1">Заавар</a></div></div></div>
+    <div class="lang"><div><h3>Англи хэл</h3><p>IELTS Academic</p></div><div class="go">
+      <div><a class="btn" href="exam-sim/index.html?level=ielts">IELTS</a><a href="exam-sim/index.html?level=ielts">Listening, Reading, 80 асуулт</a><a href="exam-sim/write.html?level=ielts">Бичих, ярих</a><a href="exam-sim/notes.html?level=ielts">Дэвтэр</a><a href="exam-sim/guide.html?level=ielts">Заавар</a></div></div></div>
+  </section>
+
+  <section class="order">
+    <h2>Нэг өгүүлбэр, дөрвөн хэл</h2>
+    <div class="line3"><b>Монгол</b><div class="words"><span class="who1">Би</span><span class="what">ном</span><span class="does">уншдаг</span></div></div>
+    <div class="line3"><b>Япон</b><div class="words" lang="ja"><span class="who1">わたしは</span><span class="what">本を</span><span class="does">読みます</span></div></div>
+    <div class="line3"><b>Хятад</b><div class="words" lang="zh-CN"><span class="who1">我</span><span class="does">看</span><span class="what">书</span></div></div>
+    <div class="line3"><b>Англи</b><div class="words" lang="en"><span class="who1">I</span><span class="does">read</span><span class="what">books</span></div></div>
+    <p class="key"><span><i class="who1"></i>хэн</span><span><i class="what"></i>юуг</span><span><i class="does"></i>яадаг</span></p>
+    <p style="margin-top:14px">Япон хэлний дараалал монголтой адил. Хятад, англид үйл үг дунд нь ордог. Тиймээс бид хэл бүрийг монгол хэлтэй нь тулгаж тайлбарладаг.</p>
+  </section>
+
+  <div class="foot2">
+    <p><b>Энэ бол ноорог.</b> Асуулт, орчуулга, тайлбарыг хоёр хэл мэддэг хүн хараахан шалгаагүй. Алдаа байж болно.</p>
+    <p>Таны ахиц зөвхөн энэ компьютерт хадгалагдана. Гүүр бол бие даасан төсөл бөгөөд JLPT, NAT-TEST, HSK, IELTS-ийн албан ёсны материал биш.</p>
+  </div>
+</main>
+<script>
+  // Offer the last level the learner opened.
+  try {
+    const l = localStorage.getItem('guur-level'), n = { n5: 'Япон N5', n4: 'Япон N4', n3: 'Япон N3', hsk1: 'Хятад HSK 1', ielts: 'Англи IELTS' }[l], p = document.getElementById('again');
+    if (n) { p.innerHTML = `<a href="exam-sim/index.html?level=${l}">Үргэлжлүүлэх: ${n}</a>`; p.style.marginTop = '18px'; p.hidden = false; }
+  } catch { /* private window */ }
+</script>
+</body>
+</html>
