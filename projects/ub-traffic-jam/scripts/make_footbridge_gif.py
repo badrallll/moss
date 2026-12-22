@@ -45,6 +45,10 @@ TAG = lambda key: f"d{DEM}-{key}-{PEDS}"   # noqa: E731
 CAPTION = f"{DEM}% car demand, {PEDS} people/h per crossing, seed {SEED}"
 SUBTITLE = None
 EXTRA = {}            # key -> extra additional files (signal plans) for that scenario
+BRIDGE_REF = None     # net with the crossings at street level (default: first pane's net)
+BRIDGE_PANES = {1}    # panes that get footbridges drawn
+RUNNER = {}           # key -> function(sumo command list) for runs that need a TraCI controller
+VTYPES = {}           # key -> vtypes file to use instead of vtypes.add.xml (bus vClass for bus lanes)
 MORE_LABELS = {}      # name -> (x, y) in net metres, drawn like the corner labels
 ROUND1 = {"FB-W": ((106.9024728, 47.9158172), (106.9024569, 47.9159026)),   # OSM zebra halves
           "FB-E": ((106.9064382, 47.9161589), (106.9064224, 47.9162375))}
@@ -66,11 +70,11 @@ def fcd(key, net, extra=()):
     if os.path.exists(off):
         extra = [*extra, off]
     routes = ",".join(f"{D}/{tag}.{x}" for x in ("rou.xml", "bus.rou.xml", "peds.rou.xml"))
-    subprocess.run(["sumo", "-n", f"{D}/{net}.net.xml", "-r", routes,
-                    "-a", ",".join([f"{D}/vtypes.add.xml", f"{D}/{tag}.stops.add.xml", *extra]), "--end", str(END),
+    (RUNNER[key] if key in RUNNER else lambda c: subprocess.run(c, check=True, capture_output=True))(["sumo", "-n", f"{D}/{net}.net.xml", "-r", routes,
+                    "-a", ",".join([VTYPES.get(key, f"{D}/vtypes.add.xml"), f"{D}/{tag}.stops.add.xml", *extra]), "--end", str(END),
                     "--step-length", "0.5", "--seed", SEED, "--time-to-teleport", "300",
                     "--no-step-log", "--no-warnings", "--collision.action", "warn",
-                    "--fcd-output", path, "--device.fcd.period", str(EVERY)], check=True, capture_output=True)
+                    "--fcd-output", path, "--device.fcd.period", str(EVERY)])
     frames = []
     x0, y0, x1, y1 = BOX
     inside = lambda e: x0 <= float(e.get("x")) <= x1 and y0 <= float(e.get("y")) <= y1
@@ -91,7 +95,7 @@ def bridge_shapes():
         s = open(f).read()
         return {m.group(1): [tuple(map(float, p.split(","))) for p in m.group(2).split()]
                 for m in re.finditer(r'<edge id="(:[^"]+_c\d+)" function="crossing".*?shape="([^"]+)"', s, re.S)}
-    today, both = shapes(f"{D}/{SCEN[0][1]}.net.xml"), shapes(f"{D}/{SCEN[1][1]}.net.xml")
+    today, both = shapes(f"{D}/{BRIDGE_REF or SCEN[0][1]}.net.xml"), shapes(f"{D}/{SCEN[1][1]}.net.xml")
     return [v for k, v in today.items() if k not in both]
 
 
@@ -100,9 +104,9 @@ def main():
     s = PANE / (x1 - x0)
     W, H = PANE, int((y1 - y0) * s)
     BLOCK = HEAD + H + (34 if STACK else 0)
-    O = [(MARGIN, 0), (MARGIN, BLOCK)] if STACK else [(MARGIN, 0), (2 * MARGIN + W, 0)]
+    O = [(MARGIN, k * BLOCK) for k in range(len(SCEN))] if STACK else [(MARGIN, 0), (2 * MARGIN + W, 0)]
     P = lambda x, y, o: (o[0] + (x - x0) * s, o[1] + HEAD + (y1 - y) * s)  # noqa: E731
-    size = (W + 2 * MARGIN, 2 * BLOCK + FOOT) if STACK else (2 * W + 3 * MARGIN, HEAD + H + FOOT)
+    size = (W + 2 * MARGIN, len(SCEN) * BLOCK + FOOT) if STACK else (2 * W + 3 * MARGIN, HEAD + H + FOOT)
     FY = size[1] - FOOT          # footer top
     try:
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", 16); small = ImageFont.truetype("DejaVuSans.ttf", 13)
@@ -128,7 +132,7 @@ def main():
                     d.line(pts, fill=(241, 245, 249), width=max(1, int(2.5 * s)))    # sidewalk
                 else:
                     d.line(pts, fill=(209, 213, 219), width=max(2, int(3.2 * s)))
-        if k == 1:                                                                # bridges drawn on top
+        if k in BRIDGE_PANES:                                                     # bridges drawn on top
             if ALL:
                 for name, (a, b) in ROUND1.items():
                     (ax, ay), (bx, by) = (net.convertLonLat2XY(*a), net.convertLonLat2XY(*b))

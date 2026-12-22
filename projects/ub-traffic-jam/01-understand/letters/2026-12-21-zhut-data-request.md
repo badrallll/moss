@@ -1,7 +1,7 @@
-# Data request to the Traffic Control Centre (ЗХУТ) — DRAFT
+# Data request to the Traffic Control Centre (ЗХУТ)
 
 - **To:** Нийслэлийн Замын хөдөлгөөн удирдлагын төв (ЗХУТ) — info@ubtraffic.mn, +976 70111642, or the "Өргөдөл хүсэлт илгээх" form on ubtraffic.mn
-- **Status:** draft, not sent. Fill in the `[…]` fields before sending.
+- **Status:** sent 2026-12-22 (drafted 2026-12-21). Contact details left blank in this public copy.
 - **Log:** [requests.md](../requests.md)
 
 ---
