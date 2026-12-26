@@ -85,6 +85,9 @@ drivers, only 2,961 of 6,779 finish at 7,200/h.
 
 ### Findings
 
+*(Note 2026-12-23: findings 6, 7 and 9 rest on the m2 setting, whose moving traffic was largely cars colliding,
+see Step 3, point 4. Treat them as withdrawn until the demand is fitted again.)*
+
 6. **With default drivers the model's jams are deadlocks.** The behaviour flips on one setting:
    reaction time (`tau`) 1.0 s gives gridlock from ~3,000 trips/h, 0.9 s or less gives
    moving traffic up to the full study demand. Unblocking junctions after 20 s

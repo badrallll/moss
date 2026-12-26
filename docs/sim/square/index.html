@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сүхбаатарын талбай 3D · MOSS</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2a9cc8; overflow: hidden; font-family: "Helvetica Neue", Arial, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #text { pointer-events: none; }
+  #bar { position: fixed; left: 12px; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  #bar button { font: 600 14px/1 "Helvetica Neue", Arial, sans-serif; color: #fff; background: #0d2f40; border: 0; border-radius: 6px; padding: 12px 14px; cursor: pointer; white-space: nowrap; }
+  #bar button:hover { background: #17465e; }
+  #bar button[aria-pressed=true] { background: #fff; color: #0d2f40; }
+  #bar button:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+  .capture #bar { display: none; }
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="text"></canvas>
+<div id="bar"></div>
+<script src="data/map.js"></script><script src="data/K0.js"></script><script src="data/B1.js"></script><script src="data/B3.js"></script><script src="data/C7.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+/* Replays SUMO runs recorded by scripts/export_square_3d.py. Nothing here is simulated:
+   positions, speeds, lights and counts all come from the recordings. */
+const CAPTURE = new URLSearchParams(location.search).has('capture');
+if (CAPTURE) document.body.classList.add('capture');
+if (!window.SQ?.map) document.body.textContent = 'data/ алга: scripts/export_square_3d.py ажиллуулна уу.';
+const MAP = SQ.map, HOT = '#ffb020', [HX, HY] = MAP.half;
+const NAMES = { K0: 'Өнөөдөр', B1: 'Багц засвар', B3: 'Багц засвар + 30 % цөөн машин', C7: 'Багц + автобусны эгнээ + зохицуулагч' };
+
+/* ---------- recordings ---------- */
+const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
+const RUN = {};
+for (const k in NAMES) {
+  const r = SQ[k]; if (!r) continue;
+  const acc = n => { const o = [0]; for (const v of n) o.push(o[o.length - 1] + v); return o; };
+  RUN[k] = { ...r, cars: unb64(r.cars), peds: unb64(r.peds), co: acc(r.n), po: acc(r.np), len: r.n.length, idx: new Map() };
+}
+const LEN = Math.min(...Object.values(RUN).map(r => r.len)) - 1;   // seconds recorded
+function index(r, i, kind) {   // id -> row, for one recorded second
+  const key = kind + i; let m = r.idx.get(key);
+  if (!m) { m = new Map(); const a = r[kind], o = kind === 'cars' ? r.co : r.po, w = kind === 'cars' ? 5 : 3; for (let j = o[i]; j < o[i + 1]; j++) m.set(a[j * w], j); if (r.idx.size > 60) r.idx.clear(); r.idx.set(key, m); }
+  return m;
+}
+const stateAt = (r, tl, i) => { const s = r.tls[tl]; if (!s) return ''; let v = s[1]; for (let j = 0; j < s.length && s[j] <= i; j += 2) v = s[j + 1]; return v; };
+
+/* ---------- scene ---------- */
+const gl = document.getElementById('gl'), txt = document.getElementById('text'), ctx = txt.getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: CAPTURE });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.autoClear = false;
+const cuts = [new THREE.Plane(new THREE.Vector3(1, 0, 0), HX), new THREE.Plane(new THREE.Vector3(-1, 0, 0), HX), new THREE.Plane(new THREE.Vector3(0, 0, 1), HY), new THREE.Plane(new THREE.Vector3(0, 0, -1), HY)];
+renderer.clippingPlanes = cuts.map(p => (p.constant += .05, p));  // the city block is cut out like a cake slice
+const scene = new THREE.Scene();
+{ // sky gradient
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#58bde2'); gr.addColorStop(1, '#1478a6'); g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace;
+}
+const camera = new THREE.PerspectiveCamera(32, 1, 10, 4000);
+scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x9a7a5c, 1.8));
+const sun = new THREE.DirectionalLight(0xfff3e0, 2.4);
+sun.position.set(-330, 620, 380); sun.castShadow = true; sun.shadow.mapSize.set(8192, 8192);
+Object.assign(sun.shadow.camera, { left: -720, right: 720, top: 640, bottom: -640, near: 50, far: 1700 });
+sun.shadow.normalBias = .4; scene.add(sun);
+const brick = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#8f5638'; g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 8; r++) for (let k = -1; k < 4; k++) {
+    const t = ((r * 7 + ((k + 4) % 4) * 13) % 5) / 5;
+    g.fillStyle = `hsl(${18 + t * 5} 44% ${43 + t * 7}%)`; g.fillRect(k * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 6, 1 / 6); t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshLambertMaterial({ map: t });
+})();
+
+
+// flat layers are painted in order, so they never flicker against each other
+const lam = (color, o = {}) => new THREE.MeshLambertMaterial({ color, ...o });
+const layer = (geo, mat, order, parent = scene) => { mat.depthTest = mat.depthWrite = false; mat.side = THREE.DoubleSide; const m = new THREE.Mesh(geo, mat); m.renderOrder = order; m.receiveShadow = true; m.position.y = .02; parent.add(m); return m; };
+class Flat {                    // collects triangles in plan (x east, y north)
+  constructor() { this.v = []; }
+  tri(a, b, c) { this.v.push(a[0], 0, -a[1], b[0], 0, -b[1], c[0], 0, -c[1]); }
+  quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }
+  strip(p, w, off = 0) {        // ribbon along a polyline, off = metres to the left
+    const n = p.length / 2, L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const g = k => [p[2 * k], p[2 * k + 1]], a = g(Math.max(0, i - 1)), b = g(i), c = g(Math.min(n - 1, i + 1));
+      let d1 = [b[0] - a[0], b[1] - a[1]], d2 = [c[0] - b[0], c[1] - b[1]]; const l1 = Math.hypot(...d1), l2 = Math.hypot(...d2);
+      d1 = l1 ? d1.map(v => v / l1) : d2.map(v => v / (l2 || 1)); d2 = l2 ? d2.map(v => v / l2) : d1;
+      let m = [-(d1[1] + d2[1]), d1[0] + d2[0]]; const ml = Math.hypot(...m) || 1; m = m.map(v => v / ml);
+      const k = 1 / Math.max(.5, m[0] * -d1[1] + m[1] * d1[0]);
+      L.push([b[0] + m[0] * (off + w / 2) * k, b[1] + m[1] * (off + w / 2) * k]); R.push([b[0] + m[0] * (off - w / 2) * k, b[1] + m[1] * (off - w / 2) * k]);
+    }
+    for (let i = 1; i < n; i++) this.quad(R[i - 1], R[i], L[i], L[i - 1]);
+  }
+  poly(p) { const pts = []; for (let i = 0; i < p.length; i += 2) pts.push(new THREE.Vector2(p[i], p[i + 1])); for (const f of THREE.ShapeUtils.triangulateShape(pts, [])) this.tri(...f.map(i => [pts[i].x, pts[i].y])); }
+  dashes(p, off, on = 3, gap = 5, w = .22) {
+    const n = p.length / 2;
+    for (let i = 1; i < n; i++) {
+      const a = [p[2 * i - 2], p[2 * i - 1]], b = [p[2 * i], p[2 * i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1) continue;
+      const d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], at = t => [a[0] + d[0] * t - d[1] * off, a[1] + d[1] * t + d[0] * off];
+      for (let t = gap / 2; t < l - 1; t += on + gap) this.strip([...at(t), ...at(Math.min(l, t + on))], w);
+    }
+  }
+  geo() { const g = new THREE.BufferGeometry(), n = new Float32Array(this.v.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('position', new THREE.Float32BufferAttribute(this.v, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); return g; }
+}
+{ // slab
+  const top = new THREE.PlaneGeometry(2 * HX, 2 * HY).rotateX(-Math.PI / 2), uv = top.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * HX / 3, uv.getY(i) * 2 * HY / 3);
+  const side = new THREE.Mesh(new THREE.BoxGeometry(2 * HX, 9, 2 * HY).translate(0, -4.55, 0), lam(0x5a3827)); side.renderOrder = -30; scene.add(side);
+  layer(top, brick, -20);
+  const plaza = new Flat(), [sx, sy] = MAP.square, a = .11, c = Math.cos(a), s = Math.sin(a), q = (u, v) => [sx + u * c - v * s, sy + u * s + v * c];
+  plaza.quad(q(-62, -88), q(62, -88), q(62, 88), q(-62, 88)); layer(plaza.geo(), lam(0xcdbfae), -19);
+  const st = lam(0xb9b2a6), br = lam(0x4a4038), put = (g, y, m) => { const o = new THREE.Mesh(g, m), p = q(0, -8); o.position.set(p[0], y, -p[1]); o.castShadow = true; scene.add(o); };
+  put(new THREE.BoxGeometry(12, 3, 12), 1.5, st); put(new THREE.BoxGeometry(5, 8, 7), 6, st); put(new THREE.BoxGeometry(2.4, 4, 6), 12, br); put(new THREE.BoxGeometry(1.6, 4, 1.6), 15.5, br);
+}
+const NET = {};
+for (const name in MAP.nets) {
+  const N = MAP.nets[name], g = new THREE.Group(); NET[name] = { g, heads: N.heads }; scene.add(g);
+  const walk = new Flat(), road = new Flat(), bus = new Flat(), dash = new Flat(), zebra = new Flat();
+  for (const [w, p] of N.walks) walk.strip(p, w + .4);
+  for (const p of N.nodes) road.poly(p);
+  for (const [w, left, isBus, p] of N.lanes) { road.strip(p, w + .5); if (isBus) bus.strip(p, w - .3); if (left) dash.dashes(p, w / 2); }
+  for (const [w, p] of N.cross) { // zebra: bars along the direction of travel
+    const n = p.length / 2; for (let i = 1; i < n; i++) { const a = [p[2 * i - 2], p[2 * i - 1]], b = [p[2 * i], p[2 * i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+      for (let t = .5; t < l; t += 1.5) zebra.strip([a[0] + d[0] * t - d[1] * w / 2, a[1] + d[1] * t + d[0] * w / 2, a[0] + d[0] * t + d[1] * w / 2, a[1] + d[1] * t - d[0] * w / 2], .7); }
+  }
+  layer(walk.geo(), lam(0xd9cdbd), -16, g); layer(road.geo(), lam(0x3a3d42), -14, g);
+  if (bus.v.length) layer(bus.geo(), lam(0x7a3530), -13, g);
+  if (dash.v.length) layer(dash.geo(), lam(0xe8e8e2), -12, g); if (zebra.v.length) layer(zebra.geo(), lam(0xf2f2ee), -11, g);
+  // lights: a coloured bar at each stop line
+  const h = NET[name].lamp = new THREE.InstancedMesh(new THREE.BoxGeometry(1.1, .5, 1), new THREE.MeshBasicMaterial(), N.heads.length); const m = new THREE.Matrix4(), e = new THREE.Euler();
+  N.heads.forEach(([, , x, y, a, w], i) => { m.makeRotationFromEuler(e.set(0, a, 0)); m.scale(new THREE.Vector3(1, 1, w - .5)); m.setPosition(x, .3, -y); h.setMatrixAt(i, m); h.setColorAt(i, new THREE.Color(1, 1, 1)); });
+  h.frustumCulled = false; g.add(h);
+}
+{ // footbridges: deck, rails, legs. Shown only in scenarios that have them
+  const g = NET.bridge = new THREE.Group(), deck = lam(0x1fa08f), rail = lam(0xd6f3ee), leg = lam(0x8fa3a0);
+  for (const p of MAP.bridges) {
+    const a = [p[0], p[1]], b = p.slice(-2), l = Math.hypot(b[0] - a[0], b[1] - a[1]), o = new THREE.Group(); if (l < 6) continue;
+    const add = (L, H, W, x, y, z, m) => { const k = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), m); k.position.set(x, y, z); k.castShadow = true; o.add(k); };
+    add(l + 8, .6, 4, 0, 6, 0, deck); add(l + 8, 1, .15, 0, 6.8, 2, rail); add(l + 8, 1, .15, 0, 6.8, -2, rail);
+    for (const s of [1, -1]) { add(1, 6, 3.4, s * (l / 2 + 3), 3, 0, leg); }
+    o.position.set((a[0] + b[0]) / 2, 0, -(a[1] + b[1]) / 2); o.rotation.y = Math.atan2(b[1] - a[1], b[0] - a[0]); g.add(o);
+  }
+  scene.add(g);
+}
+{ // buildings (OpenStreetMap; most heights are estimates)
+  const pos = [], nor = [], col = [], pal = [0xf2ece1, 0xe9e0d2, 0xf6f1e8, 0xdfd8cd, 0xeadfcf].map(c => new THREE.Color(c)), roof = new THREE.Color(0xfbf8f2);
+  MAP.buildings.forEach(([h, , p], bi) => {
+    let pts = []; for (let i = 0; i < p.length; i += 2) pts.push(new THREE.Vector2(p[i], p[i + 1]));
+    if (pts[0].distanceTo(pts[pts.length - 1]) < .1) pts.pop(); if (pts.length < 3) return; if (THREE.ShapeUtils.area(pts) < 0) pts.reverse();
+    const c = pal[bi % pal.length], H = 3 + h * .4;   // drawn at 40 % height, so towers do not hide the streets
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], l = a.distanceTo(b) || 1, n = [(b.y - a.y) / l, 0, (b.x - a.x) / l];
+      for (const [q, y] of [[a, 0], [b, 0], [b, H], [a, 0], [b, H], [a, H]]) { pos.push(q.x, y, -q.y); nor.push(...n); col.push(c.r, c.g, c.b); }
+    }
+    for (const f of THREE.ShapeUtils.triangulateShape(pts, [])) for (const i of f) { pos.push(pts[i].x, H, -pts[i].y); nor.push(0, 1, 0); col.push(roof.r, roof.g, roof.b); }
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.castShadow = m.receiveShadow = true; scene.add(m);
+}
+
+/* ---------- vehicles and people ---------- */
+const profile = (pts, wid, inset = 0) => { // side view (x forward, y up), extruded across the width
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: wid - 2 * inset, bevelEnabled: false });
+  g.translate(0, 0, -(wid - 2 * inset) / 2); return g;
+};
+const bx = (l, h, w, x, y, z = 0) => new THREE.BoxGeometry(l, h, w).translate(x, y, z);
+const glass = 0x1b2730, dark = 0x17191c, lamp = 0xfff4c8, red = 0xb01217;
+const wheels = (xs, wid, r) => xs.flatMap(x => [1, -1].map(s => [new THREE.CylinderGeometry(r, r, .25, 12).rotateX(Math.PI / 2).translate(x, r, s * (wid / 2 - .1)), dark]));
+const lamps = (len, wid, y) => [1, -1].flatMap(s => [[bx(.08, .16, .4, len / 2, y, s * (wid / 2 - .32)), lamp], [bx(.08, .16, .4, -len / 2, y, s * (wid / 2 - .32)), red]]);
+const PARTS = {
+  car: [
+    [profile([[-2.25, .3], [2.25, .3], [2.25, .72], [1.95, .86], [.95, .95], [-1.75, .98], [-2.25, .9]], 1.85), null],
+    [profile([[1.0, .93], [.3, 1.4], [-1.15, 1.42], [-1.95, .96]], 1.62), glass],
+    [profile([[.32, 1.38], [.2, 1.47], [-1.05, 1.49], [-1.2, 1.4]], 1.6), null],
+    ...wheels([1.4, -1.4], 1.85, .34), ...lamps(4.5, 1.85, .68)],
+  van: [
+    [profile([[-2.8, .35], [2.8, .35], [2.8, 1.0], [2.0, 1.25], [-2.8, 1.25]], 2), null],
+    [profile([[2.0, 1.22], [1.25, 1.95], [-2.7, 1.95], [-2.7, 1.22]], 1.9), glass],
+    [profile([[1.25, 1.93], [1.1, 2.15], [-2.75, 2.15], [-2.75, 1.93]], 1.96), null],
+    ...wheels([1.8, -1.8], 2, .38), ...lamps(5.6, 2, .85)],
+  bus: [
+    [bx(11.5, 1.15, 2.5, 0, .95), null], [bx(11.4, 1.0, 2.44, 0, 2.0), glass], [bx(11.5, .45, 2.5, 0, 2.72), null],
+    ...[-4.2, -1.4, 1.4, 4.2].map(x => [bx(.3, 1.02, 2.5, x, 2.0), null]), [bx(3, .3, 1.5, -1, 3.05), 0xd9dde0],
+    ...wheels([3.8, -3.4], 2.5, .5), ...lamps(11.5, 2.5, .8)],
+  truck: [
+    [bx(5.7, 2.4, 2.4, -1.1, 1.95), 0xf4f4f1], [bx(1.9, 1.3, 2.3, 3.0, 1.15), null], [bx(1.7, .8, 2.2, 2.95, 2.15), glass], [bx(1.75, .2, 2.3, 2.95, 2.6), null], [bx(7.6, .3, 1.4, 0, .6), dark],
+    ...wheels([2.8, -2.4], 2.4, .48), ...lamps(8, 2.4, .8)],
+};
+const MAX = 1400, BIG = 1.4, fleet = {};          // drawn 40 % larger so they read from above
+for (const type of ['car', 'bus']) fleet[type] = PARTS[type].map(([geo, col]) => {
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: col ?? 0xffffff }), MAX);
+  m.frustumCulled = false; m.castShadow = true; m.userData.tint = col === null; scene.add(m);
+  if (col === null) for (let i = 0; i < MAX; i++) m.setColorAt(i, new THREE.Color(1, 1, 1)); return m;
+});
+const folk = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.45, 1.1, 3, 8).translate(0, 1, 0), lam(0x2457c5), 2500); folk.frustumCulled = false; scene.add(folk);
+const STOP = new THREE.Color(0xd3202a), GO = new THREE.Color(0xffffff), BUSGO = new THREE.Color(0x2b8ad0), LAMP = { g: new THREE.Color(0x24d06a), G: new THREE.Color(0x24d06a), y: new THREE.Color(0xffc21a), r: new THREE.Color(0xff3b30) };
+const M4 = new THREE.Matrix4(), quat = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), pos = new THREE.Vector3(), scl = new THREE.Vector3(BIG, BIG, BIG), one = new THREE.Vector3(1, 1, 1), col = new THREE.Color(), rad = Math.PI / 180;
+function show(k, t) {            // put scenario k at recorded second t into the scene
+  const r = RUN[k], i = Math.max(0, Math.min(LEN - 1, Math.floor(t))), f = Math.min(1, t - i), n = { car: 0, bus: 0 }, a = r.cars;
+  for (const name in MAP.nets) NET[name].g.visible = name === r.net; NET.bridge.visible = r.net !== 'today-at-grade';
+  const nx = index(r, i + 1, 'cars');
+  for (let j = r.co[i]; j < r.co[i + 1]; j++) {
+    const o = j * 5, id = a[o], q = (nx.get(id) ?? j) * 5; let x = a[o + 1] / 20, y = a[o + 2] / 20, h = a[o + 3] / 50, v = a[o + 4] / 100;
+    const X = a[q + 1] / 20, Y = a[q + 2] / 20;
+    if (Math.hypot(X - x, Y - y) < 25) { x += (X - x) * f; y += (Y - y) * f; h += (((a[q + 3] / 50 - h) % 360 + 540) % 360 - 180) * f; v += (a[q + 4] / 100 - v) * f; }
+    const type = r.types[id] ? 'bus' : 'car', half = r.types[id] ? 6 : 2.5, s = Math.sin(h * rad), c = Math.cos(h * rad);
+    pos.set(x - s * half, 0, -(y - c * half)); quat.setFromAxisAngle(UP, (90 - h) * rad); M4.compose(pos, quat, scl);
+    const m = Math.max(0, Math.min(1, (v * 3.6 - 3) / 7)); col.copy(STOP).lerp(type === 'bus' ? BUSGO : GO, m);   // red = under 5 km/h
+    const at = n[type]++; for (const p of fleet[type]) { p.setMatrixAt(at, M4); if (p.userData.tint) p.setColorAt(at, col); }
+  }
+  for (const type in fleet) for (const p of fleet[type]) { p.count = n[type]; p.instanceMatrix.needsUpdate = true; if (p.instanceColor) p.instanceColor.needsUpdate = true; }
+  const b = r.peds, pn = index(r, i + 1, 'peds'); let np = 0; quat.identity();
+  for (let j = r.po[i]; j < r.po[i + 1] && np < 2500; j++) { const o = j * 3, q = (pn.get(b[o]) ?? j) * 3; M4.compose(pos.set((b[o + 1] + (b[q + 1] - b[o + 1]) * f) / 20, 0, -(b[o + 2] + (b[q + 2] - b[o + 2]) * f) / 20), quat, one); folk.setMatrixAt(np++, M4); }
+  folk.count = np; folk.instanceMatrix.needsUpdate = true;
+  const N = NET[r.net], cache = {};
+  N.heads.forEach(([tl, idx], j) => { const s = cache[tl] ??= stateAt(r, tl, i), c = idx.map(k => s[k]); N.lamp.setColorAt(j, c.some(x => x === 'g' || x === 'G') ? LAMP.g : c.some(x => x === 'y') ? LAMP.y : LAMP.r); });
+  if (N.lamp.instanceColor) N.lamp.instanceColor.needsUpdate = true;
+}
+function stat(k, t) {            // read-outs for the captions
+  const r = RUN[k], i = Math.max(0, Math.min(LEN, Math.floor(t))); let s = 0, n = r.n[i];
+  for (let j = r.co[i]; j < r.co[i + 1]; j++) if (r.cars[j * 5 + 4] < 139) s++;
+  return { n, stopped: n ? Math.round(100 * s / n) : 0, passed: r.passed[i] - r.passed[0] };
+}
+
+/* ---------- cameras, film, captions ---------- */
+const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (6 * t - 15) + 10); };
+const FPS = 30;
+const CAM = { wide0: [[620, 560, 760], [0, 0, 20]], wide1: [[520, 520, 760], [0, 0, 40]], near0: [[150, 440, 610], [-12, 0, 190]], near1: [[20, 410, 640], [-14, 0, 196]],
+  split0: [[90, 235, 470], [-14, 0, 218]], split1: [[-40, 235, 470], [-14, 0, 218]] };
+// t = seconds of film, s = recorded second at the start, x = times real speed
+const SEG = [
+  { id: 'intro', t: 0, k: 'K0', s: 180, x: 8, cam: ['wide0', 'wide1'], text: [[['СҮХБААТАРЫН ТАЛБАЙН']], [['ТҮГЖРЭЛ', 1], [' 3D ЗАГВАРААР']]], note: 'SUMO загварчлал, 60 % ачаалал' },
+  { id: 'today', t: 5, k: 'K0', s: 220, x: 8, cam: ['near0', 'near1'], text: [[['ӨНӨӨДӨР', 1]]], note: 'Улаан = зогссон машин' },
+  { id: 'fix', t: 15, k: 'C7', s: 220, x: 8, cam: ['near0', 'near1'], text: [[['ЗАСВАР', 1], [' + ЗОХИЦУУЛАГЧ']]], note: 'Чөлөөтэй уулзвар · Автобусны эгнээ · Явган хүний гүүр' },
+  { id: 'split', t: 25, k: 'K0', k2: 'C7', s: 0, x: 24, cam: ['split0', 'split1'] },
+  { id: 'end', t: 40, k: 'C7', s: 600, x: 8, cam: ['wide1', 'wide0'], text: [[['ХҮРЭХ ГАЗРАА ХҮРСЭН: 49 % → '], ['81 %', 1]]], note: 'Загварын тооцоо: 3 удаагийн дундаж, бодит тоололтой тулгаагүй' },
+];
+const END = 46;
+const segAt = t => { let i = SEG.length - 1; while (i && t < SEG[i].t) i--; return i; };
+const mix = (a, b, t) => a.map((p, i) => p.map((v, j) => v + (b[i][j] - v) * t));
+const camOf = (i, t) => mix(CAM[SEG[i].cam[0]], CAM[SEG[i].cam[1]], smooth((t - SEG[i].t) / ((SEG[i + 1]?.t ?? END) - SEG[i].t)));
+function place([p, t], asp) { const k = asp < 1 ? 1 + (1 / asp - 1) * .75 : 1; camera.position.set(t[0] + (p[0] - t[0]) * k, p[1] * k, t[2] + (p[2] - t[2]) * k); camera.lookAt(...t); }
+let W0 = 1, H0 = 1, look = null, free = null;
+function view(k, s, cam, y, h) { // draw one scenario into a band of the canvas (y from the top)
+  show(k, s); camera.aspect = W0 / h; if (!free) place(look || cam, camera.aspect); camera.updateProjectionMatrix();
+  renderer.setViewport(0, H0 - y - h, W0, h); renderer.setScissor(0, H0 - y - h, W0, h); renderer.setScissorTest(true); renderer.clear(); renderer.render(scene, camera);
+}
+const font = (s, b = 800) => `${b} ${s}px "Helvetica Neue", Arial, sans-serif`;
+function put(parts, x, y, size, align = 'center', max = .92) {
+  ctx.font = font(size); const w = txt.width, W = parts.reduce((a, p) => a + ctx.measureText(p[0]).width, 0), k = Math.min(1, w * max / W); if (k < 1) ctx.font = font(size * k);
+  if (align === 'center') x = (w - W * k) / 2; ctx.textAlign = 'left';
+  for (const [s, hot] of parts) { ctx.fillStyle = hot ? HOT : '#fff'; ctx.fillText(s, x, y); x += ctx.measureText(s).width; }
+}
+const U = () => Math.min(txt.width, txt.height * 1.1) / 1080;
+const ink = () => { ctx.shadowColor = 'rgba(6,40,60,.75)'; ctx.shadowBlur = 16 * U(); ctx.textBaseline = 'alphabetic'; };
+function bandText(k, s, y) {
+  const u = U(), q = stat(k, s), x = 36 * u;
+  put([[NAMES[k].toUpperCase(), k !== 'K0']], x, y + 58 * u, 38 * u, 'left');
+  put([[`${q.passed}`, 1], [' машин 2 уулзвараар гарсан']], x, y + 102 * u, 30 * u, 'left');
+}
+const clock = s => { const m = SQ.K0.t0 + s; return `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`; };
+function scrim(y, h) {            // sky colour behind the captions
+  const g = ctx.createLinearGradient(0, y, 0, y + h); ctx.shadowBlur = 0;
+  g.addColorStop(0, 'rgba(32,120,165,.95)'); g.addColorStop(.6, 'rgba(32,120,165,.72)'); g.addColorStop(1, 'rgba(32,120,165,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, y, txt.width, h); ink();
+}
+function drawFilm(t) {
+  const i = segAt(t), S = SEG[i], s = Math.min(LEN - .001, S.s + (t - S.t) * S.x); let cam = camOf(i, t);
+  if (i && S.cam[0] !== SEG[i - 1].cam[0]) cam = mix(camOf(i - 1, S.t), cam, smooth((t - S.t) / 2.2));
+  ctx.clearRect(0, 0, txt.width, txt.height); const u = U(); ink();
+  if (S.k2) {
+    const h = H0 / 2; view(S.k, s, cam, 0, h); view(S.k2, s, cam, h, H0 - h);
+    scrim(0, 165 * u); scrim(txt.height / 2, 165 * u);
+    ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.fillRect(0, txt.height / 2 - 2 * u, txt.width, 4 * u); ink();
+    bandText(S.k, s, 0); bandText(S.k2, s, txt.height / 2);
+    ctx.font = font(30 * u, 700); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.fillText(clock(s), txt.width - 36 * u, 58 * u);
+  } else {
+    view(S.k, s, cam, 0, H0); scrim(0, 310 * u);
+    ctx.globalAlpha = Math.min(i ? smooth((t - S.t) / .4) : 1, smooth(((SEG[i + 1]?.t ?? 1e9) - t) / .3)); let y = 112 * u;
+    for (const l of S.text) { put(l, 0, y, 62 * u); y += 74 * u; }
+    if (S.note) { ctx.font = font(30 * u, 600); ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(S.note, txt.width / 2, y - 16 * u, txt.width * .94); }
+    ctx.globalAlpha = 1;
+  }
+  if (CAPTURE) { ctx.save(); ctx.translate(0, txt.height); ctx.scale(1, -1); scrim(0, 110 * u); ctx.restore(); ctx.font = font(28 * u); ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('MOSS', 36 * u, txt.height - 34 * u); }
+}
+function size(w, h, dpr) { W0 = w; H0 = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); txt.width = w * dpr; txt.height = h * dpr; }
+
+if (CAPTURE) {                   // used by ../no-signal-junction/render-video.js
+  const N = 1080, out = document.createElement('canvas'); size(N, N, 1); out.width = out.height = N; const o = out.getContext('2d');
+  window.film = { look(l) { look = l; }, fps: FPS, length: END * FPS, seg: SEG.map(s => [s.id, s.t * FPS]), frame(f) { drawFilm(f / FPS); o.drawImage(gl, 0, 0); o.drawImage(txt, 0, 0); return out.toDataURL('image/jpeg', .95).slice(23); } };
+} else {
+  const fit = () => size(innerWidth, innerHeight, Math.min(devicePixelRatio, 2)); addEventListener('resize', fit); fit();
+  const ctl = new OrbitControls(camera, gl); ctl.maxPolarAngle = 1.45; ctl.minDistance = 40; ctl.maxDistance = 2200;
+  place(CAM.near0, innerWidth / innerHeight); ctl.target.set(...CAM.near0[1]); free = ctl; ctl.update();
+  let mode = 'K0', s = 0, x = 8, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = performance.now();
+  const bar = document.getElementById('bar'), btn = (label, on) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { on(b); sync(); }; bar.append(b); return b; };
+  const modes = Object.keys(RUN).map(k => [k, btn(NAMES[k], () => mode = k)]); modes.push(['split', btn('Харьцуулах', () => mode = 'split')]);
+  const pb = btn('', () => playing = !playing), xb = btn('', () => x = x === 8 ? 20 : x === 20 ? 2 : 8);
+  const sync = () => { for (const [k, b] of modes) b.setAttribute('aria-pressed', k === mode); pb.textContent = playing ? 'Зогсоох' : 'Тоглуулах'; xb.textContent = `Хурд ${x}×`; }; sync();
+  renderer.setAnimationLoop(now => {
+    if (playing) s = (s + Math.min(100, now - last) / 1000 * x) % (LEN - 1); last = now; ctl.update();
+    ctx.clearRect(0, 0, txt.width, txt.height); ink(); const u = U();
+    if (mode === 'split') { const h = Math.round(innerHeight / 2); view('K0', s, null, 0, h); view('C7', s, null, h, innerHeight - h); scrim(0, 150 * u); scrim(txt.height / 2, 150 * u); bandText('K0', s, 0); bandText('C7', s, txt.height / 2); }
+    else { view(mode, s, null, 0, innerHeight); scrim(0, 200 * u); bandText(mode, s, 0); const q = stat(mode, s); put([[`${q.stopped} %`, 1], [` зогссон · ${q.n} машин харагдаж байна`]], 36 * u, 142 * u, 26 * u, 'left'); }
+    ctx.font = font(30 * u, 700); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.fillText(clock(s), txt.width - 36 * u, 58 * u);
+  });
+}
+
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ulaanbaatar 3D city model</title>
+<meta name="claude:search" content="Low-poly 3D model of Ulaanbaatar built from OpenStreetMap: every building extruded to its height, every road drawn by lane count, and the city's traffic hotspots marked. Buildings are coloured by a screening flag: in the strip a wider road would need, or a school, hospital, market or mall feeding traffic near a hotspot. Click any building for its details; fly to each hotspot from the list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1217;--panel:#151b23ee;--ink:#e9edf2;--dim:#9aa6b4;--line:#2a3340;
+--red:#ef4b3c;--orange:#f39a33;--yellow:#f2d14b;--blue:#59a8e8;--grey:#c9ccd1;--teal:#1ec8aa}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0}
+aside{position:fixed;top:12px;left:12px;bottom:12px;width:min(380px,calc(100vw - 24px));background:var(--panel);
+border:1px solid var(--line);border-radius:14px;padding:18px;overflow-y:auto;backdrop-filter:blur(8px);z-index:2}
+h1{font-size:28px;line-height:1.08;margin:0 0 6px;font-weight:800}
+h2{font-size:15px;margin:20px 0 8px;font-weight:800}
+p{margin:0 0 10px;color:var(--dim);font-size:14px}
+.lead{color:var(--ink);font-size:15px}
+.big{font-size:40px;font-weight:800;color:var(--red);line-height:1}
+label.row{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 8px;border-radius:8px;cursor:pointer}
+label.row:hover{background:#ffffff0d}
+label.row input{width:18px;height:18px;accent-color:#e9edf2}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.row .t{flex:1;font-size:14px}
+.row .n{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
+button{font:inherit;color:var(--ink);background:#ffffff0f;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;text-align:left}
+button:hover{background:#ffffff1a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.hs{display:grid;gap:6px}
+.hs button{display:flex;gap:10px;align-items:center;width:100%}
+.hs b{color:var(--red);min-width:2.4em}
+.fb b{color:var(--teal)!important}
+.hs .c{margin-left:auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+#info{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#info table{width:100%;border-collapse:collapse;font-size:13.5px}
+#info td{padding:4px 0;vertical-align:top;border-bottom:1px solid #ffffff0a}
+#info td:first-child{color:var(--dim);width:42%;padding-right:8px}
+#info .flag{display:inline-block;padding:2px 8px;border-radius:6px;color:#111;font-weight:800;font-size:13px;margin-bottom:8px}
+#info a{color:var(--blue)}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:5;background:var(--bg);font-size:16px}
+#load .bar{width:240px;height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:var(--red)}
+.note{font-size:13px;color:var(--dim)}
+.tip{position:fixed;pointer-events:none;z-index:3;background:#000c;padding:4px 8px;border-radius:6px;font-size:13px;display:none}
+@media(max-width:700px){aside{top:auto;height:46vh;bottom:8px;left:8px;width:calc(100vw - 16px)}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="load"><div>Loading the city model… <span id="lp">0 MB</span><div class="bar"><i id="lb"></i></div></div></div>
+<div id="map"></div>
+<div class="tip" id="tip"></div>
+<aside>
+  <h1>Ulaanbaatar in 3D</h1>
+  <p class="lead">Every OpenStreetMap building and road in the city, with each building screened against the traffic hotspots.</p>
+  <div class="big" id="kpi">–</div>
+  <p>buildings stand in the strip a main road would need for one more lane each way plus a sidewalk, within <span id="rr">500</span> m of a hotspot.</p>
+
+  <h2>Layers</h2>
+  <div id="layers"></div>
+
+  <h2>What-if: footbridges</h2>
+  <p class="note">Proposed pedestrian bridges in place of signalised zebra crossings: two mid-block on Peace Ave, and at Sukhbaatar Square's south (Peace Ave) and north (Sambuu St) corners. Click to fly there and see the simulated effect.</p>
+  <div class="hs fb" id="fb"></div>
+
+  <h2>Hotspots</h2>
+  <p class="note">Count = flagged buildings (red + yellow) within the hotspot radius. Click to fly there.</p>
+  <div class="hs" id="hs"></div>
+
+  <div id="info"><p class="note">Click any building or road for its details.</p></div>
+
+  <h2>How the flags are made</h2>
+  <p class="note">A first screen for engineers, not a decision to demolish or rebuild anything.
+  <b>Red / orange:</b> the building footprint lies within (current half-width + 3.5 m lane + 3 m sidewalk) of a trunk, primary or secondary road's centreline. Width comes from the OSM <code>lanes</code> tag, or a default per road type.
+  <b>Yellow / blue:</b> school, kindergarten, college, hospital, clinic, market, mall, supermarket or parking site, which create drop-off and parking traffic.
+  Heights come from OSM <code>height</code> or <code>building:levels</code> × 3 m. Where neither is tagged the height is estimated from building type and size, and marked “estimated”.
+  Data © OpenStreetMap contributors (ODbL), downloaded <span id="dt"></span>.</p>
+</aside>
+
+<script src="https://unpkg.com/deck.gl@9.2.11/dist.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const CAT = [
+  {k:0, label:'Other buildings', col:[150,158,170], on:true},
+  {k:1, label:'In the widening strip at a hotspot', col:[239,75,60], on:true},
+  {k:2, label:'In the widening strip elsewhere', col:[243,154,51], on:true},
+  {k:3, label:'Traffic generator near a hotspot (care)', col:[242,209,75], on:true},
+  {k:4, label:'Traffic generator elsewhere', col:[89,168,232], on:true},
+];
+const EXTRA_LAYERS = [
+  {k:'fb', label:'Proposed footbridges (what-if)', col:[30,200,170], on:true},
+  {k:'roads', label:'Roads (width = lanes)', col:[230,233,238], on:true},
+  {k:'strip', label:'Widening strip near hotspots', col:[239,75,60], on:false},
+  {k:'hot', label:'Hotspots and 500 m radius', col:[255,90,90], on:true},
+];
+const HW = ['Motorway / trunk','Primary','Secondary','Tertiary','Local street','Service road'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Proposed footbridges (what-if, 2026-12-22). Each replaces signalised zebra crossings in OSM:
+// a/b = the two halves of a crossing, or c = a single crossing node (axis = square to the road).
+// The span is stretched at load time to clear the carriageways of `road` in roads.json.
+const PEACE = /тайв/i, SAMBUU = /Самбуу/i;
+const GROUPS = {
+  corridor: {title:'Peace Ave, between J05 and J13', result:'Both bridges: 73 % / 52 % trips done vs 70 % / 54 % without (40 % / 60 % car demand). No measurable corridor effect: the jams come from J13, J16, J01 and bus stops, not these two lights.',
+    note:'SUMO Peace Ave model v2, 3 seeds, car demand 40 % and 60 % of 10,286 trips/h. No pedestrians in this run: gain for cars only. Details: footbridge-v2.md.'},
+  south: {title:'Sukhbaatar Square, south side (Peace Ave at J13 and J16)', result:'With heavy foot traffic (600 people/h per crossing) and 60 % car demand, people crossing here at street level push trips done down to 49 %. South bridges bring it back to 55 % (gridlock −17 %), the no-pedestrian level. At 200 people/h or 40 % car demand: within noise. Bridges alone remove the pedestrian delay but do not unlock J13/J16. With a package for the two junctions (box kept clear, westbound bus stop moved past J13, J13/J16 signals coordinated) plus these bridges: trips done 49 → 72 %, J13 +57 % and J16 +49 % vehicles through (sw-se-package.md).',
+    note:'SUMO model v2 with pedestrians crossing at the square corners (200 or 600 people/h per crossing), 3 seeds, car demand 40 % and 60 %. Details: square-footbridges.md.'},
+  north: {title:'Sukhbaatar Square, north side (Sambuu St)', result:'With heavy foot traffic (600 people/h per crossing) and 60 % car demand: trips done 49 % today → 54 % with north bridges (55 % with south and north together). At 200 people/h or 40 % car demand: within noise. Pedestrian counts on these crossings are not measured yet.',
+    note:'SUMO model v2 with pedestrians crossing at the square corners (200 or 600 people/h per crossing), 3 seeds, car demand 40 % and 60 %. Details: square-footbridges.md.'},
+};
+const BRIDGES = [
+  {id:'FB-W', g:'corridor', road:PEACE, name:'Peace Ave at Namnansuren St', site:'Peace Ave ~106.9024 E',
+   osm:['1247498089','8047231661'], a:[106.9024728, 47.9158172], b:[106.9024569, 47.9159026],
+   result:'Bridge here only (vs actuated lights, no bridge): trips done 70→74 % at 40 % demand, 54→53 % at 60 %. Within seed noise.'},
+  {id:'FB-E', g:'corridor', road:PEACE, name:'Peace Ave at Tserendorj St', site:'Peace Ave ~106.9064 E',
+   osm:['8995081815','8995081814'], a:[106.9064382, 47.9161589], b:[106.9064224, 47.9162375],
+   result:'Bridge here only (vs actuated lights, no bridge): delay 646→590 s and trips done 70→74 % at 40 % demand; 54→51 % at 60 %. Within seed noise.'},
+  {id:'S1', g:'south', road:PEACE, name:'Peace Ave, J13 west leg', site:'J13 (Peace Ave / Chinggis Ave / Sükhbaatar St)',
+   osm:['8420678186','8420678184'], a:[106.915653, 47.9168422], b:[106.9156501, 47.916755]},
+  {id:'S2', g:'south', road:PEACE, name:'Peace Ave, J13 east leg', site:'J13, beside the square',
+   osm:['8420520244','1245746484'], a:[106.9166564, 47.9168697], b:[106.916709, 47.9166192]},
+  {id:'S3', g:'south', road:PEACE, name:'Peace Ave, J16 west leg', site:'J16 (Peace Ave / University St / Olympic St)',
+   osm:['8420542689','8420542699'], a:[106.9194686, 47.9171633], b:[106.9195073, 47.9170748]},
+  {id:'S4', g:'south', road:PEACE, name:'Peace Ave, J16 east leg', site:'J16, east side',
+   osm:['8995093057','8995093058'], a:[106.9200508, 47.9172319], b:[106.9200755, 47.9171541]},
+  {id:'N1', g:'north', road:SAMBUU, name:'Sambuu St, NW corner west leg', site:'NW corner (Sambuu St / Sükhbaatar St)',
+   osm:['9065258159'], c:[106.9153534, 47.9221076]},
+  {id:'N2', g:'north', road:SAMBUU, name:'Sambuu St, NW corner east leg', site:'NW corner, beside the square',
+   osm:['9065258157'], c:[106.9157453, 47.9220486]},
+  {id:'N3', g:'north', road:SAMBUU, name:'Sambuu St, NE corner west leg', site:'NE corner (Sambuu St / University St)',
+   osm:['8962539123'], c:[106.9181793, 47.9222024]},
+  {id:'N4', g:'north', road:SAMBUU, name:'Sambuu St, NE corner east leg', site:'NE corner, east side',
+   osm:['9065258188'], c:[106.9187015, 47.9222475]},
+];
+const FB = {clear: 5.5, deck: 0.9, width: 3.2, rail: 1.1, stairL: 9, stairW: 2.6, margin: 2.5};
+
+let total = 0;
+async function getJSON(url){
+  const r = await fetch(url);
+  const rd = r.body.getReader(); const parts = []; let n = 0;
+  for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); n += value.length; total += value.length;
+    $('lp').textContent = (total/1e6).toFixed(1) + ' MB'; $('lb').style.width = Math.min(100, total/1e6/(window.EXPECT||30)*100) + '%'; }
+  const buf = new Uint8Array(n); let o = 0; for(const p of parts){ buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+function decodeB(b){
+  const n = b.n, polys = new Array(n); let ci = 0, x = 0, y = 0;
+  for(let i = 0; i < n; i++){
+    const k = b.ring[i], p = new Float32Array(k*2);
+    for(let j = 0; j < k; j++){ x += b.coords[ci++]; y += b.coords[ci++]; p[j*2] = x/10; p[j*2+1] = y/10; }
+    polys[i] = p;
+  }
+  return polys;
+}
+function decodeR(r){
+  const n = r.len.length, paths = new Array(n); let ci = 0;
+  for(let i = 0; i < n; i++){
+    let x = 0, y = 0; const k = r.len[i], p = new Array(k);
+    for(let j = 0; j < k; j++){ x += r.coords[ci++]; y += r.coords[ci++]; p[j] = [x, y]; }
+    paths[i] = p;
+  }
+  return paths;
+}
+
+(async () => {
+  const meta = await (await fetch('meta.json')).json();
+  window.EXPECT = meta.expect_mb || 30;
+  const [B, R] = await Promise.all([getJSON('buildings.json'), getJSON('roads.json')]);
+  const polys = decodeB(B), paths = decodeR(R);
+  const O = meta.origin, HR = meta.hotspot_r;
+  $('rr').textContent = HR; $('dt').textContent = meta.downloaded || '';
+  const counts = [0,0,0,0,0]; B.cat.forEach(c => counts[c]++);
+  $('kpi').textContent = counts[1].toLocaleString('en-US');
+
+  const vis = {}; CAT.forEach(c => vis[c.k] = c.on); EXTRA_LAYERS.forEach(c => vis[c.k] = c.on);
+  const rows = [...EXTRA_LAYERS.map(c => ({...c, n:''})), ...CAT.slice(1).map(c => ({...c, n: counts[c.k]})), {...CAT[0], n: counts[0]}];
+  $('layers').innerHTML = rows.map(c => `<label class="row"><input type="checkbox" data-k="${c.k}" ${c.on?'checked':''}><span class="sw" style="background:rgb(${c.col})"></span><span class="t">${c.label}</span><span class="n">${c.n===''?'':c.n.toLocaleString('en-US')}</span></label>`).join('');
+  $('layers').addEventListener('change', e => { const k = e.target.dataset.k; vis[isNaN(k)?k:+k] = e.target.checked; render(); });
+
+  const hsCount = meta.hotspots.map(() => 0);
+  B.cat.forEach((c, i) => { if(c === 1 || c === 3) hsCount[B.hot[i]]++; });
+  $('hs').innerHTML = meta.hotspots.map((h, i) => `<button data-i="${i}"><b>${esc(h.id)}</b><span>${esc(h.name)}</span><span class="c">${hsCount[i]}</span></button>`).join('');
+
+  const roadW = i => R.lanes[i] * meta.lane_w;
+  const toLL = (x, y) => [O[0] + x / (Math.cos(O[1]*Math.PI/180)*111320), O[1] + y / 110574];
+  $('hs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return; const h = meta.hotspots[+b.dataset.i];
+    const [lon, lat] = toLL(h.x, h.y);
+    viewState = {...viewState, longitude: lon, latitude: lat, zoom: 16.3, pitch: 55, bearing: viewState.bearing,
+      transitionDuration: 1200, transitionInterpolator: new deck.FlyToInterpolator()};
+    dk.setProps({initialViewState: viewState});
+    showHot(+b.dataset.i);
+  });
+
+  // ---- footbridge geometry (metres, same offsets as the model) ----
+  const toXY = (lon, lat) => [(lon - O[0]) * Math.cos(O[1]*Math.PI/180) * 111320, (lat - O[1]) * 110574];
+  // the road by name, plus unnamed trunk/primary carriageways (OSM leaves some halves unnamed)
+  const roadsOf = re => paths.map((p, i) => i).filter(i => re.test(R.names[R.name[i]] || '') || (R.cls[i] <= 1 && !R.names[R.name[i]]));
+  const named = re => paths.map((p, i) => i).filter(i => re.test(R.names[R.name[i]] || ''));
+  const fbParts = [], fbRails = [];
+  BRIDGES.forEach(fb => {
+    const peace = roadsOf(fb.road);
+    let mx, my, ux, uy;
+    if(fb.a){
+      const A = toXY(...fb.a), Bp = toXY(...fb.b);
+      mx = (A[0] + Bp[0]) / 2; my = (A[1] + Bp[1]) / 2;
+      ux = Bp[0] - A[0]; uy = Bp[1] - A[1];                                                     // across the road
+    } else {                                                                                   // square to the nearest segment
+      [mx, my] = toXY(...fb.c); let best = Infinity;
+      for(const i of named(fb.road)) for(let j = 1; j < paths[i].length; j++){
+        const [x1, y1] = paths[i][j-1], [x2, y2] = paths[i][j], dx = x2-x1, dy = y2-y1, L2 = dx*dx + dy*dy || 1;
+        const f = Math.max(0, Math.min(1, ((mx-x1)*dx + (my-y1)*dy) / L2)), d = Math.hypot(x1 + f*dx - mx, y1 + f*dy - my);
+        if(d < best){ best = d; ux = -dy; uy = dx; }
+      }
+    }
+    const L = Math.hypot(ux, uy); ux /= L; uy /= L;
+    const vx = -uy, vy = ux;                                                                     // along the road
+    // where the bridge axis crosses each Peace Ave carriageway, +/- half its width
+    const iv = [];
+    for(const i of peace){
+      const p = paths[i], hw = roadW(i) / 2;
+      for(let j = 1; j < p.length; j++){
+        const [x1, y1] = p[j-1], [x2, y2] = p[j];
+        const d1 = (x1-mx)*vx + (y1-my)*vy, d2 = (x2-mx)*vx + (y2-my)*vy;   // signed distance along road
+        if(d1 * d2 > 0) continue;
+        const f = d1 / (d1 - d2), t = (x1 + f*(x2-x1) - mx)*ux + (y1 + f*(y2-y1) - my)*uy;
+        if(Math.abs(t) > 60) continue;
+        iv.push([t - hw, t + hw]);
+      }
+    }
+    // grow from the carriageway nearest the crossing through neighbours (gap <= 8 m = a median),
+    // so slip roads and the other legs of a junction are not swallowed
+    let lo = -14, hi = 14;
+    if(iv.length){
+      iv.sort((p, q) => Math.min(Math.abs(p[0]), Math.abs(p[1]), p[0] <= 0 && p[1] >= 0 ? 0 : 1e9)
+                      - Math.min(Math.abs(q[0]), Math.abs(q[1]), q[0] <= 0 && q[1] >= 0 ? 0 : 1e9));
+      [lo, hi] = iv[0];
+      for(let grew = true; grew;){
+        grew = false;
+        for(const [a, b] of iv){
+          if(a < lo && b >= lo - 8){ lo = a; grew = true; }
+          if(b > hi && a <= hi + 8){ hi = b; grew = true; }
+        }
+      }
+    }
+    lo -= FB.margin; hi += FB.margin; fb.span = Math.round(hi - lo);
+    const P = (t, s) => [mx + ux*t + vx*s, my + uy*t + vy*s];
+    const rect = (t0, t1, s0, s1, z) => [P(t0,s0), P(t1,s0), P(t1,s1), P(t0,s1)].map(q => [q[0], q[1], z]);
+    const w = FB.width / 2, top = FB.clear;
+    fbParts.push({fb, kind:'deck', poly: rect(lo, hi, -w, w, top), h: FB.deck});
+    // stair runs along the pavement on each side, plus a pier under each end of the deck
+    for(const [t, dir] of [[lo, -1], [hi, 1]]){
+      fbParts.push({fb, kind:'stair', poly: rect(t, t + dir*FB.stairW, -w, -w - FB.stairL, 0), h: top + FB.deck});
+      fbParts.push({fb, kind:'pier', poly: rect(t - 0.4, t + 0.4, -0.4, 0.4, 0), h: top});
+    }
+    for(const s of [-w, w]) fbRails.push({fb, path: [P(lo, s), P(hi, s)].map(q => [q[0], q[1], top + FB.deck + FB.rail])});
+    fb.x = mx; fb.y = my; fb.ux = ux; fb.uy = uy;
+  });
+  $('fb').innerHTML = Object.entries(GROUPS).map(([g, G]) => `<p class="note" style="margin:8px 0 2px">${esc(G.title)}</p>` +
+    BRIDGES.map((f, i) => f.g !== g ? '' : `<button data-i="${i}"><b>${esc(f.id)}</b><span>${esc(f.name)}</span><span class="c">${f.span} m</span></button>`).join('')).join('');
+  function showFB(i){
+    const f = BRIDGES[i];
+    $('info').innerHTML = `<span class="flag" style="background:var(--teal)">Proposal (what-if)</span><h2>${esc(f.id)} · ${esc(f.name)}</h2>
+      <table><tr><td>Replaces</td><td>Signalised zebra crossing, ${esc(f.site)} (OSM ${f.osm.map(esc).join(', ')})</td></tr>
+      <tr><td>Span</td><td>${f.span} m, ${FB.clear} m clear above the road, ${FB.width} m wide</td></tr>
+      <tr><td>Stairs</td><td>One run each side along the pavement (ramps or lifts would be needed for wheelchairs and prams)</td></tr></table>
+      ${f.result ? `<p style="margin-top:10px">${f.result}</p>` : ''}<p style="margin-top:10px">${GROUPS[f.g].result}</p>
+      <p class="note">${GROUPS[f.g].note}</p>`;
+  }
+  $('fb').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return; const f = BRIDGES[+b.dataset.i];
+    const [lon, lat] = toLL(f.x, f.y);
+    const bearing = -Math.atan2(f.uy, f.ux) * 180 / Math.PI;   // look along the road, bridge across the view
+    viewState = {...viewState, longitude: lon, latitude: lat, zoom: 18.6, pitch: 62, bearing,
+      transitionDuration: 1400, transitionInterpolator: new deck.FlyToInterpolator()};
+    if(vis.hot){ vis.hot = false; const cb = document.querySelector('#layers input[data-k="hot"]'); if(cb) cb.checked = false; render(); }
+    dk.setProps({initialViewState: viewState});
+    showFB(+b.dataset.i);
+  });
+
+  const idx = Array.from({length: B.n}, (_, i) => i);
+  const ridx = Array.from({length: paths.length}, (_, i) => i);
+  const mainNear = ridx.filter(i => R.cls[i] <= 2 && paths[i].some(p => meta.hotspots.some(h => Math.hypot(p[0]-h.x, p[1]-h.y) < HR)));
+  const roadCol = [[250,250,252],[236,238,242],[214,218,226],[170,176,186],[105,112,122],[78,84,94]];
+  const common = {coordinateSystem: deck.COORDINATE_SYSTEM.METER_OFFSETS, coordinateOrigin: [O[0], O[1], 0]};
+
+  function hotLabel(i){ const h = meta.hotspots[i]; return `${h.id} ${h.name}`; }
+  function showHot(i){
+    const h = meta.hotspots[i];
+    $('info').innerHTML = `<h2>${esc(h.id)} · ${esc(h.name)}</h2><p>${esc(h.name_mn)} · ${esc(h.type)}</p><p>${esc(h.evidence)}</p><p class="note">${hsCount[i]} flagged buildings within ${HR} m.</p>`;
+  }
+  function showB(i){
+    const c = CAT[B.cat[i]], osm = B.osm[i], t = osm[0] === 'w' ? 'way' : 'relation';
+    const name = B.names[B.name[i]], addr = B.names[B.addr[i]], gen = B.types[B.gen[i]];
+    const rd = B.road[i] >= 0 ? R.names[R.name[B.road[i]]] || HW[R.cls[B.road[i]]] : '';
+    const h = meta.hotspots[B.hot[i]];
+    const rows = [
+      ['Name', name || '–'], ['Address', addr || '–'], ['Type (OSM building=)', B.types[B.type[i]]],
+      ['Traffic generator', gen || '–'],
+      ['Height', `${B.h[i]} m${B.est[i] ? ' (estimated)' : ''}`], ['Levels', B.lv[i] ? `${B.lv[i]}${B.est[i] ? ' (estimated)' : ''}` : '–'],
+      ['Footprint', `${B.area[i].toLocaleString('en-US')} m²`],
+      ['Nearest main road', rd ? `${rd}, ${B.roadd[i]} m away` : 'none within ~150 m'],
+      ['Strip a wider road needs', B.road[i] >= 0 ? `${B.need[i]} m from centreline` : '–'],
+      ['Nearest hotspot', h ? `${h.id} ${h.name}, ${B.hotd[i].toLocaleString('en-US')} m` : '–'],
+    ];
+    $('info').innerHTML = `<span class="flag" style="background:rgb(${c.col})">${esc(c.label)}</span>
+      <table>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
+      <p class="note" style="margin-top:8px"><a href="https://www.openstreetmap.org/${t}/${esc(osm.slice(1))}" target="_blank" rel="noopener">Open in OpenStreetMap (${t} ${esc(osm.slice(1))})</a></p>`;
+  }
+  function showR(i){
+    $('info').innerHTML = `<h2>${esc(R.names[R.name[i]] || 'Unnamed road')}</h2><table>
+      <tr><td>Class</td><td>${esc(HW[R.cls[i]])} (${esc(R.hw[i])})</td></tr>
+      <tr><td>Lanes (total)</td><td>${R.lanes[i]}${R.oneway[i] ? ', one-way' : ''}</td></tr>
+      <tr><td>Approx. carriageway</td><td>${(R.lanes[i]*meta.lane_w).toFixed(1)} m</td></tr></table>`;
+  }
+
+  let viewState = {longitude: O[0], latitude: O[1], zoom: 14.2, pitch: 52, bearing: -18};
+  function layers(){
+    const L = [];
+    if(vis.roads) L.push(new deck.PathLayer({...common, id:'roads', data: ridx, getPath: i => paths[i],
+      getWidth: roadW, widthUnits:'meters', widthMinPixels: 1, getColor: i => roadCol[R.cls[i]],
+      pickable: true, onClick: o => showR(o.object), capRounded: true, jointRounded: true}));
+    if(vis.strip) L.push(new deck.PathLayer({...common, id:'strip', data: mainNear, getPath: i => paths[i],
+      getWidth: i => roadW(i) + 2*meta.extra, widthUnits:'meters', getColor:[239,75,60,70]}));
+    L.push(new deck.SolidPolygonLayer({...common, id:'bld', data: idx.filter(i => vis[B.cat[i]]),
+      getPolygon: i => polys[i], positionFormat:'XY', extruded: true, wireframe: false,
+      getElevation: i => B.h[i], getFillColor: i => CAT[B.cat[i]].col,
+      material: {ambient: .45, diffuse: .6, shininess: 8},
+      pickable: true, autoHighlight: true, highlightColor: [255,255,255,140],
+      onClick: o => showB(o.object), updateTriggers: {getFillColor: 1}}));
+    if(vis.fb){
+      const col = {deck:[30,200,170,255], stair:[22,160,138,255], pier:[120,130,140,255]};
+      L.push(new deck.SolidPolygonLayer({...common, id:'fbp', data: fbParts, getPolygon: d => d.poly,
+        extruded: true, getElevation: d => d.h, getFillColor: d => col[d.kind],
+        material: {ambient: .5, diffuse: .6}, pickable: true, autoHighlight: true,
+        onClick: o => showFB(BRIDGES.indexOf(o.object.fb))}));
+      L.push(new deck.PathLayer({...common, id:'fbr', data: fbRails, getPath: d => d.path,
+        getWidth: 0.12, widthUnits: 'meters', widthMinPixels: 1, getColor: [210,255,245]}));
+      L.push(new deck.TextLayer({...common, id:'fbt', data: BRIDGES, getPosition: f => [f.x, f.y, FB.clear + 14],
+        getText: f => f.id, getSize: 14, getColor: [10,30,28], fontWeight: 800, fontFamily: 'Manrope, sans-serif',
+        background: true, getBackgroundColor: [30,200,170,235], backgroundPadding: [4,2], billboard: true}));
+    }
+    if(vis.hot){
+      L.push(new deck.ScatterplotLayer({...common, id:'hr', data: meta.hotspots, getPosition: h => [h.x, h.y],
+        getRadius: HR, stroked: true, filled: true, getFillColor: [255,90,90,14], getLineColor: [255,90,90,160], lineWidthMinPixels: 1.5}));
+      L.push(new deck.ColumnLayer({...common, id:'hc', data: meta.hotspots, getPosition: h => [h.x, h.y],
+        radius: 14, getElevation: 160, extruded: true, getFillColor: [255,70,70,230], pickable: true,
+        onClick: o => showHot(meta.hotspots.indexOf(o.object))}));
+      L.push(new deck.TextLayer({...common, id:'ht', data: meta.hotspots, getPosition: h => [h.x, h.y, 175],
+        getText: h => h.id, getSize: 15, getColor: [255,255,255], fontWeight: 800, fontFamily: 'Manrope, sans-serif',
+        background: true, getBackgroundColor: [200,40,40,230], backgroundPadding: [4,2], billboard: true}));
+    }
+    return L;
+  }
+  const tip = $('tip');
+  const dk = new deck.DeckGL({container: 'map', initialViewState: viewState, controller: true,
+    onViewStateChange: ({viewState: v}) => { viewState = v; return v; },
+    layers: layers(),
+    onHover: ({object, layer, x, y}) => {
+      if(object === undefined || object === null || !layer){ tip.style.display = 'none'; return; }
+      let t = '';
+      if(layer.id === 'bld'){ const i = object; t = (B.names[B.name[i]] || B.types[B.type[i]]) + ` · ${B.h[i]} m`; }
+      else if(layer.id === 'roads') t = R.names[R.name[object]] || HW[R.cls[object]];
+      else if(layer.id === 'fbp') t = `${object.fb.id} ${object.fb.name} (proposal)`;
+      else if(layer.id === 'hc') t = hotLabel(meta.hotspots.indexOf(object));
+      tip.textContent = t; tip.style.display = t ? 'block' : 'none'; tip.style.left = (x + 14) + 'px'; tip.style.top = (y + 14) + 'px';
+    }});
+  function render(){ dk.setProps({layers: layers()}); }
+  $('load').remove();
+})().catch(e => { $('load').textContent = 'Could not load the model: ' + e.message; });
+}
+</script>
+</body>
+</html>

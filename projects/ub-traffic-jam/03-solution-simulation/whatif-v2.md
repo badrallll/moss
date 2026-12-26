@@ -1,5 +1,9 @@
 # What-if scenarios on corridor model v2 (2026-12-20)
 
+> **Re-run before quoting (note added 2026-12-23).** The *today* case (W0) used 10 m bus stops for
+> 12 m buses ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)). The gain of the
+> one-way loop (W5) turned into a loss once pedestrians were added ([sw-se-package.md](sw-se-package.md)).
+
 Status: **model comparison, not a forecast.** Demand is not calibrated yet; the model still
 gridlocks heavily even at 40 % demand. Read the numbers as "better or worse than today in the
 same model", not as real minutes.

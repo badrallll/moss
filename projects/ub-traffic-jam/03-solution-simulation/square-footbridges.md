@@ -1,5 +1,9 @@
 # What-if: footbridges at Sukhbaatar Square, south and north (model v2, 2026-12-22)
 
+> **Re-run before quoting (note added 2026-12-23).** These runs use the same bus-stop code as the runs
+> with a confirmed error ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)). Every
+> scenario here has it, so the comparison is even, but the numbers may change.
+
 **Question:** if people crossed by footbridge instead of the zebra crossings at the square's corners
 (south side: Peace Ave at J13 and J16; north side: Sambuu St at the NW and NE corners), would
 traffic improve?

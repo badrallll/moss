@@ -26,7 +26,7 @@ Pair it with something that changes demand permanently.
 | London 2003 | Entering traffic −18 %, congestion −30 %; drifted back by 2007 as road space was cut | [summary][mas26] |
 | Stockholm 2006 | Cordon traffic −20–22 %, congestion −30–50 %; held 18–20 % lower 2008–11 | [summary][mas26] |
 | Milan Area C | Entries −14.5 % (natural experiment) | [progress.org summary][prog26] |
-| New York 2025 | Entries −11 % (73k fewer/day), delays −25 % in zone, river crossings up to +51 % faster, transit +7 % | [NY Governor 2026][ny26] |
+| New York 2025 | Entries −11 % (73k fewer/day), river crossings up to +51 % faster, transit riders +7 %, but buses in the zone only +2.3 % faster ([NY Governor 2026][ny26]). Delays 25 % lower than expected without the charge, Jan–Apr 2025 ([RPA 2025](https://rpa.org/news/lab/congestion-pricing-getting-around-faster-all-around)) | both linked |
 
 **For UB:** UB is **monocentric** — exactly the shape where a centre charge works best.
 UB's road master plan already recommended a London-style zone with plate cameras ([UNESCAP 2021][escap21]).
@@ -47,7 +47,7 @@ only if timings match real volumes — **cheapest fix to test first in our SUMO 
 
 | City | Result | Source |
 |---|---|---|
-| **Seoul 2004** (median bus lanes, route reform, one fare card) | Rush-hour bus speed 15.8 → 19.9 km/h; worst corridor 11 → 20 km/h; riders 3.99 M → 4.7 M/day | [Development Asia][seoul] |
+| **Seoul 2004–2011** (median bus lanes, route reform, one fare card) | Bus speed 15.8 → 19.9 km/h, average of 20 median-lane corridors opened over those years; worst corridor 11 → 20 km/h ([Seoul Solution](https://www.seoulsolution.kr/en/content/6534)); riders 3.99 M → 4.7 M/day, 2004 → 2006, after the whole reform | [Development Asia][seoul] |
 | Bogotá *TransMilenio* BRT | 1.4 M riders/day, trips 32 % (20 min) faster, crashes −90 % on corridors | [World Bank 2010][bogbrt] |
 | **Almaty** (post-Soviet, similar climate) | Buses 25 km/h in bus lanes vs 15–17 km/h in traffic; BRT since 2018; 170 km of lanes planned | [UNESCAP 2024][alm24], [Almaty 2025][alm25] |
 | **Bishkek** | Bus lanes 1.6–2× faster — but only 11.3 km, fragmented | [Bankwatch 2026][bish26] |

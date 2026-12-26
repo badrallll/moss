@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="mn" data-l="mn">
+<head>
+<meta charset="utf-8">
+<title>Симуляцууд · MOSS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MOSS-ийн Улаанбаатарын замын хөдөлгөөний бүх симуляц: 3D загвар, үр дүн, алинд нь хэр итгэж болох вэ.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1524);--ink:light-dark(#0c1b33,#eef4ff);--soft:light-dark(#44546d,#aebdd6);--line:light-dark(#c9d5e8,#2a3a55);--blue:light-dark(#0b55b3,#7db4ff);--red:light-dark(#d3261b,#ff7a70);--tint:light-dark(#e4edfa,#101f36);--sign:#0b55b3;--o:light-dark(#c2500a,#ff9d57);--side:max(5vw,16px,calc((100vw - 1240px)/2))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Overpass,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+html[data-l=mn] [lang=en],html[data-l=en] [lang=mn]{display:none}
+.band{padding:clamp(40px,5vw,72px) var(--side)}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-weight:800;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:22px}
+a{color:inherit;text-underline-offset:4px}a:focus-visible,button:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+img{display:block;width:100%;height:auto;border-radius:6px;object-fit:cover}
+.lead{max-width:66ch;margin-top:14px}
+header{background:var(--sign);color:#fff;padding:0 var(--side) clamp(32px,4vw,52px)}
+nav{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:16px 0 clamp(28px,4vw,48px)}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}nav a:first-child{font-size:24px;font-weight:800;margin-right:auto;text-decoration:none}
+nav button{font:600 16px Overpass,Arial,sans-serif;color:#fff;background:#083f88;border:2px solid #fff;border-radius:8px;min-height:44px;padding:4px 14px;cursor:pointer}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:8px;background:#0b55b3;color:#fff;font-weight:600;text-decoration:none}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:20px}.act a:not(.go){display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--blue)}
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:36px}
+.split p{margin-top:12px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.trio a{text-decoration:none}.trio img{aspect-ratio:5/3}.trio h3{margin-top:14px}.trio p{margin-top:4px}.trio u{display:block;margin-top:8px;color:var(--blue);font-weight:600;text-underline-offset:4px}
+.chain{margin-top:clamp(48px,6vw,80px);padding-top:clamp(36px,4vw,56px);border-top:1px solid var(--line)}.chain figcaption{font-weight:600;margin-bottom:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:400 17px Overpass,Arial,sans-serif;fill:var(--soft)}svg path{fill:none;stroke-width:3.5;stroke-linejoin:round}
+svg .gr{stroke:var(--line);stroke-width:1}svg .blk{fill:var(--tint)}svg .c1{stroke:var(--o)}svg .c2{stroke:var(--blue)}svg .c0{stroke:var(--soft)}svg .l1,svg .l2,svg .l0{font-weight:600}svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}svg .l1{fill:var(--o)}svg .l2{fill:var(--blue)}
+.tint{background:var(--tint)}
+.rows{margin-top:32px;border-top:1px solid var(--line)}
+.rows a{display:grid;grid-template-columns:200px minmax(0,5fr) minmax(0,5fr) auto;gap:8px 28px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.rows img{width:200px;height:104px;background:#fff}.rows i{font-style:normal;font-size:14px;color:var(--soft)}
+.rows b{font-size:19px;font-weight:800;line-height:1.3}.rows a:hover b,.trio a:hover h3{text-decoration:underline;text-underline-offset:4px}.rows u{text-decoration:none;color:var(--blue);font-weight:600}
+.plain a{grid-template-columns:minmax(0,5fr) minmax(0,7fr) auto}
+footer{background:var(--sign);color:#fff;font-size:15px}footer p{max-width:80ch}
+@media(max-width:860px){
+ .split{grid-template-columns:minmax(0,1fr)}.trio{grid-template-columns:minmax(0,1fr)}
+ .rows a,.plain a{grid-template-columns:minmax(0,1fr) auto;align-items:baseline}.rows img,.rows i{grid-column:1/-1}.rows img{width:100%;height:150px}.rows span.t{grid-row:3;grid-column:1/-1}.plain span.t{grid-row:2}
+}
+</style>
+</head>
+<body>
+<header>
+ <nav><a href="../">MOSS</a><a href="https://github.com/badrallll/moss">GitHub</a><button id="lang" type="button"><span lang="mn">English</span><span lang="en">Монгол</span></button></nav>
+ <h1><span lang="mn">Бүх симуляц</span><span lang="en">Every simulation</span></h1>
+ <p class="lead"><span lang="mn">Загварын машины тоог гудамжинд тоолоогүй, таамагласан. Тиймээс аль засвар нь илүү болохыг харьцуулж болно, харин гудамжинд яг хэдэн минут хэмнэхийг хэлж чадахгүй.</span><span lang="en">The traffic in these models is assumed, not counted on the street. They can show which fix is better than another. They cannot say how many minutes it would save in real life.</span></p>
+</header>
+<main>
+<section class="band">
+ <h2><span lang="mn">Одоо харьцуулахад ашиглаж болно</span><span lang="en">Good enough to compare fixes</span></h2>
+ <div class="split">
+  <a href="view.html?s=j13"><img src="img/j13.jpg" width="900" height="573" alt="Төв шуудангийн уулзварын 3D загвар / 3D model of the Central Post Office junction"></a>
+  <div>
+   <h3><span lang="mn">Төв шуудангийн уулзвар, J13</span><span lang="en">Central Post Office junction, J13</span></h3>
+   <p><span lang="mn">Жинхэнэ хэмжээтэй машинууд бие биеэ хааж, шахаж, мөргөлдөнө. 25 засвар туршсан.</span><span lang="en">Cars of real size block, squeeze past and hit each other. 25 fixes tested.</span></p>
+   <p><span lang="mn">Хямд таван засвар хамтдаа ердийн өдрийн алдсан цагийг дөрөвний нэг орчмоор багасгана. Зүүн талаас зүүн гар тийш эргэхийг хаавал илүү их нөлөөтэй, гэхдээ цагт 900 машин өөр замаар явна.</span><span lang="en">Five cheap fixes together cut lost time by about a quarter on an ordinary day. Closing the left turn from the east does more, but sends 900 cars an hour to other streets.</span></p>
+   <div class="act"><a class="go" href="view.html?s=j13"><span lang="mn">3D загварыг нээх</span><span lang="en">Open in 3D</span></a><a href="https://github.com/badrallll/moss/blob/main/projects/ub-traffic-jam/03-solution-simulation/post-office-3d/README.md"><span lang="mn">Судалгааг унших</span><span lang="en">Read the study</span></a></div>
+  </div>
+ </div>
+ <div class="trio" id="corners"></div>
+ <div class="split chain">
+  <figure><figcaption><span lang="mn">Зогссон автобусны тоо, 5 минутын дундаж</span><span lang="en">Buses standing still, 5-minute average</span></figcaption><svg viewBox="0 0 640 410" role="img" aria-label="Зогссон автобусны тоо / Number of buses standing still"><rect x="156" y="40" width="150" height="310" class="blk"/><path d="M44 350H620" class="gr"/><text x="36" y="356" text-anchor="end">0</text><path d="M44 272H620" class="gr"/><text x="36" y="278" text-anchor="end">20</text><path d="M44 195H620" class="gr"/><text x="36" y="201" text-anchor="end">40</text><path d="M44 118H620" class="gr"/><text x="36" y="124" text-anchor="end">60</text><path d="M44 40H620" class="gr"/><text x="36" y="46" text-anchor="end">80</text><text x="156" y="374" text-anchor="middle">0</text><text x="306" y="374" text-anchor="middle">20</text><text x="455" y="374" text-anchor="middle">40</text><text x="605" y="374" text-anchor="middle">60</text><path class="c0" d="M44.0 315.9L51.5 310.0L59.0 319.8L66.4 312.8L73.9 308.7L81.4 318.0L88.9 311.8L96.4 304.0L103.8 310.0L111.3 302.2L118.8 294.2L126.3 300.1L133.8 292.4L141.2 285.2L148.7 288.3L156.2 281.3L163.7 274.1L171.2 280.0L178.6 273.3L186.1 268.4L193.6 273.5L201.1 266.3L208.6 259.8L216.1 269.1L223.5 262.2L231.0 257.5L238.5 265.5L246.0 259.1L253.5 252.4L260.9 267.1L268.4 264.5L275.9 262.9L283.4 275.1L290.9 272.0L298.3 266.3L305.8 277.9L313.3 272.2L320.8 272.2L328.3 285.7L335.7 281.0L343.2 277.1L350.7 288.5L358.2 281.8L365.7 276.1L373.1 284.6L380.6 278.4L388.1 275.1L395.6 286.2L403.1 279.0L410.5 275.6L418.0 285.2L425.5 279.7L433.0 273.8L440.5 282.1L447.9 278.4L455.4 275.6L462.9 285.2L470.4 278.7L477.9 275.6L485.4 281.3L492.8 274.8L500.3 270.7L507.8 285.2L515.3 280.0L522.8 278.7L530.2 291.4L537.7 285.4L545.2 279.7L552.7 296.3L560.2 292.4L567.6 290.1L575.1 307.4L582.6 304.3L590.1 300.7L597.6 315.9L605.0 311.8L612.5 306.9L620.0 319.8"/><path class="c2" d="M44.0 315.9L51.5 310.0L59.0 319.8L66.4 312.8L73.9 308.7L81.4 318.0L88.9 311.8L96.4 304.0L103.8 310.0L111.3 302.2L118.8 294.2L126.3 300.1L133.8 292.4L141.2 285.2L148.7 287.5L156.2 280.5L163.7 269.9L171.2 271.7L178.6 264.2L186.1 254.9L193.6 253.6L201.1 246.7L208.6 239.9L216.1 243.1L223.5 236.3L231.0 230.4L238.5 231.4L246.0 222.1L253.5 210.8L260.9 212.6L268.4 204.3L275.9 197.3L283.4 199.4L290.9 191.1L298.3 187.2L305.8 190.6L313.3 182.3L320.8 178.0L328.3 187.2L335.7 178.2L343.2 178.0L350.7 190.6L358.2 185.4L365.7 181.6L373.1 194.5L380.6 185.2L388.1 181.3L395.6 194.0L403.1 185.7L410.5 180.0L418.0 195.0L425.5 189.3L433.0 189.8L440.5 206.9L447.9 205.8L455.4 205.6L462.9 224.5L470.4 218.5L477.9 215.9L485.4 228.3L492.8 223.2L500.3 219.0L507.8 231.7L515.3 228.6L522.8 226.5L530.2 239.7L537.7 231.9L545.2 227.8L552.7 241.0L560.2 237.9L567.6 234.5L575.1 245.4L582.6 240.5L590.1 234.0L597.6 244.6L605.0 240.7L612.5 238.9L620.0 256.2"/><path class="c1" d="M44.0 315.9L51.5 310.0L59.0 319.8L66.4 312.8L73.9 308.7L81.4 318.0L88.9 311.8L96.4 304.0L103.8 310.0L111.3 302.2L118.8 294.2L126.3 300.1L133.8 292.4L141.2 285.2L148.7 287.7L156.2 279.5L163.7 268.9L171.2 270.7L178.6 261.6L186.1 251.8L193.6 250.8L201.1 242.3L208.6 232.7L216.1 232.7L223.5 223.7L231.0 214.9L238.5 213.1L246.0 203.3L253.5 193.7L260.9 191.9L268.4 182.6L275.9 173.8L283.4 171.8L290.9 160.6L298.3 158.1L305.8 158.6L313.3 148.5L320.8 144.6L328.3 149.8L335.7 136.1L343.2 131.7L350.7 141.8L358.2 133.3L365.7 128.3L373.1 137.4L380.6 130.7L388.1 125.2L395.6 133.3L403.1 125.8L410.5 120.3L418.0 127.3L425.5 117.0L433.0 107.4L440.5 110.5L447.9 101.2L455.4 97.1L462.9 103.5L470.4 99.2L477.9 97.1L485.4 108.7L492.8 102.3L500.3 105.1L507.8 127.1L515.3 123.4L522.8 129.9L530.2 148.2L537.7 145.9L545.2 145.1L552.7 168.4L560.2 164.8L567.6 168.1L575.1 190.9L582.6 187.8L590.1 188.8L597.6 213.3L605.0 205.3L612.5 200.7L620.0 223.4"/><text lang="mn" x="231" y="60" text-anchor="middle" class="">хаалттай</text><text lang="en" x="231" y="60" text-anchor="middle" class="">blocked</text><text lang="mn" x="448" y="83" text-anchor="middle" class="l1">Бүх эгнээ хаалттай</text><text lang="en" x="448" y="83" text-anchor="middle" class="l1">All lanes blocked</text><text lang="mn" x="605" y="264" text-anchor="end" class="l2">Автобусны эгнээ нээлттэй</text><text lang="en" x="605" y="264" text-anchor="end" class="l2">Bus lane kept open</text><text lang="mn" x="605" y="338" text-anchor="end" class="l0">Хаалтгүй өдөр</text><text lang="en" x="605" y="338" text-anchor="end" class="l0">No block</text><text lang="mn" x="332" y="400" text-anchor="middle" class="">хаагдсанаас хойших минут</text><text lang="en" x="332" y="400" text-anchor="middle" class="">minutes after the block starts</text></svg></figure>
+  <div>
+   <h3><span lang="mn">Талбай 20 минут хаагдвал юу болох вэ?</span><span lang="en">What if the square is blocked for 20 minutes?</span></h3>
+   <p><span lang="mn">Автобус хүлээх дундаж хугацаа гурав дахин өснө. Хамгийн хүнд үе нь зам нээгдсэнээс 23 минутын дараа ирнэ. Автобусны эгнээ нээлттэй байвал хүлээлт бага зэрэг л өснө.</span><span lang="en">The average bus wait triples. The worst moment comes 23 minutes after the road opens again. If the bus lane stays open, the wait rises only a little.</span></p>
+   <div class="act"><a href="https://github.com/badrallll/moss/blob/main/projects/ub-traffic-jam/03-solution-simulation/chain-failure.md"><span lang="mn">Судалгааг унших</span><span lang="en">Read the study</span></a></div>
+  </div>
+ </div>
+</section>
+<section class="band tint">
+ <h2><span lang="mn">Иш татахаас өмнө дахин ажиллуулна</span><span lang="en">Run again before quoting</span></h2>
+ <p class="lead"><span lang="mn">Эдгээр загварт автобусны буудал автобуснаас богино байсан алдаа олдсон. Тиймээс хариултын чиглэлийг л бичлээ, тоог нь биш.</span><span lang="en">We found an error in these models: the bus stops were shorter than the buses. So we give only the direction of each answer, not its size.</span></p>
+ <div class="rows" id="again"></div>
+</section>
+<section class="band">
+ <h2><span lang="mn">Үзэхэд зориулсан, нотолгоо биш</span><span lang="en">To look at, not evidence</span></h2>
+ <div class="trio" id="look"></div>
+</section>
+<section class="band tint">
+ <h2><span lang="mn">Хуучирсан, ашиглахгүй</span><span lang="en">Old, no longer used</span></h2>
+ <p class="lead"><span lang="mn">Алдаагаа нуухгүйн тулд үлдээв.</span><span lang="en">We keep them so our mistakes stay visible.</span></p>
+ <div class="rows plain" id="old"></div>
+</section>
+</main>
+<footer class="band"><p><span lang="mn">Газрын зураг:</span><span lang="en">Map:</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). <span lang="mn">Загвар:</span><span lang="en">Models:</span> <a href="https://eclipse.dev/sumo/">Eclipse SUMO</a><span lang="mn">, MOSS-ийн өөрийн загвар.</span><span lang="en"> and our own.</span> <a href="https://github.com/badrallll/moss/tree/main/projects/ub-traffic-jam/03-solution-simulation"><span lang="mn">Код ба өгөгдөл</span><span lang="en">Code and data</span></a></p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement,G='https://github.com/badrallll/moss/blob/main/projects/ub-traffic-jam/03-solution-simulation/';
+const two=(m,e)=>`<span lang="mn">${m}</span><span lang="en">${e}</span>`;
+const tile=([s,img,m,e,dm,de])=>`<a href="view.html?s=${s}"><img src="img/${img}.jpg" alt="" loading="lazy"><h3>${two(m,e)}</h3><p>${two(dm,de)}</p><u>${two('3D загварыг нээх','Open in 3D')}</u></a>`;
+const row=([f,img,m,e,dm,de])=>`<a href="${G+f}">${img===null?'':img?`<img src="img/${img}.jpg" alt="" loading="lazy">`:`<i>${two('Зураг хадгалаагүй','No picture kept')}</i>`}<b>${two(m,e)}</b><span class="t">${two(dm,de)}</span><u>${two('Унших','Read')}</u></a>`;
+$('corners').innerHTML=[
+ ['j16','j16','Зүүн өмнөд булан, J16','South-east corner, J16','Энхтайваны өргөн чөлөө, Их сургуулийн гудамж. Хямд засвар алдсан цагийг бараг хагасаар багасгана.','Peace Avenue and University Street. Cheap fixes cut lost time by almost half.'],
+ ['j17','j17','Зүүн хойд булан, J17','North-east corner, J17','Самбуугийн гудамж, Их сургуулийн гудамж. Хямд засвар дөрөвний нэг орчмоор багасгана.','Sambuu Street and University Street. Cheap fixes cut it by about a quarter.'],
+ ['j18','j18','Баруун хойд булан, J18','North-west corner, J18','Самбуугийн гудамж, Сүхбаатарын гудамж. Хямд засвар гуравны нэг орчмоор багасгана.','Sambuu Street and Sukhbaatar Street. Cheap fixes cut it by about a third.']
+].map(tile).join('');
+$('again').innerHTML=[
+ ['lanes-islands.md','lanes','Тусгаарласан автобусны эгнээ, цөөн эгнээ, арал','Hard bus lane, fewer lanes, islands','Автобусны эгнээ тусална. Эгнээ цөөлөх нь тусалсангүй. Гарц хаалттай үед ногоон гэрлийг богиносгох нь тусална.','The bus lane helps. Fewer lanes do not. Cutting wasted green time helps.'],
+ ['system-package.md','system','Бүх уулзварыг хамтад нь засах','Fixing the whole corridor','Бүх уулзварт ижил дүрэм, бас цөөн машин хэрэгтэй. Аль нэг нь дангаараа хүрэлцэхгүй.','It needs the same rules at every junction and fewer cars. Neither works alone.'],
+ ['sw-se-package.md','corners-package','J13, J16 яагаад гацдаг вэ?','Why do J13 and J16 stay jammed?','Хоёр уулзвар бие биеэ хаадаг. Уулзварын голыг чөлөөтэй байлгах нь хамгийн их тусална.','They block each other. Keeping the middle clear helps most.'],
+ ['square-footbridges.md','bridges-square','Талбайн явган хүний гүүр','Footbridges at the square','Маш олон хүн зам гардаг үед л тусална.','They help only when very many people cross.'],
+ ['footbridge-v2.md','bridges-avenue','Энхтайваны өргөн чөлөөний хоёр гүүр','Two footbridges on Peace Avenue','Машины урсгалд мэдэгдэхүйц нөлөө харагдсангүй.','No effect on traffic that we could see.'],
+ ['buslane-v2.md','','Автобусны эгнээ','Bus lane','Машиныг удаашруулахгүй юм шиг харагдсан.','It did not seem to slow the cars.'],
+ ['demand-v2.md','','Цөөн машин, урт оргил цаг, эсвэл сайн уулзвар?','Fewer cars, a longer peak or better junctions?','Бүгд бага зэрэг тусална, хамтдаа илүү. Оргил цаг уртасгах хэсэг нь батлагдаагүй.','All help a little, together more. The longer peak is unproven.'],
+ ['whatif-v2.md','','Уулзварын гол, буудал, гэрэл, нэг чиглэл','Boxes, stops, signals, one-way loop','Уулзварын голыг чөлөөтэй байлгах нь хамгийн найдвартай ганц засвар.','Keeping the middle clear is the most reliable single fix.']
+].map(row).join('');
+$('look').innerHTML=[
+ ['square','square','Сүхбаатарын талбай','Sukhbaatar Square','Дөрвөн хувилбарын бичлэгийг 3D-ээр тоглуулна. 5 МБ орчим.','Replays four recorded runs in 3D. About 5 MB.'],
+ ['junction','junction','Гэрэл дохиогүй уулзвар','Junction without signals','Хэн ч зүүн тийш огтолж эргэхгүй. Зөвхөн санаа.','Nobody turns left across traffic. An idea only.'],
+ ['city','city','Хотын 3D загвар','The city in 3D','OpenStreetMap-ийн 244,163 барилга. 6 МБ орчим.','244,163 buildings from OpenStreetMap. About 6 MB.']
+].map(tile).join('');
+$('old').innerHTML=[
+ ['sukhbaatar-square-solution.md',null,'Талбайг тойрсон нэг чиглэл','One-way ring round the square','Сайн харагдсан үр дүн нь хамгийн бага ачаалалтай ганц туршилт байсан.','Its good result came from one run at the lowest traffic level.'],
+ ['peace-ave-corridor.md',null,'Энхтайваны өргөн чөлөөний нэг чиглэлийн тойрог','One-way loop on Peace Avenue','Явган хүнийг нэмэхэд түгжрэлийг улам дордуулсан.','It made things worse once people on foot were added.']
+].map(row).join('');
+const setL=l=>{R.dataset.l=R.lang=l;document.title=l==='en'?'Simulations · MOSS':'Симуляцууд · MOSS';try{localStorage.mossLang=l}catch{}};
+try{if(localStorage.mossLang==='en')setL('en')}catch{}
+$('lang').onclick=()=>setL(R.dataset.l==='mn'?'en':'mn');
+}
+</script>
+</body>
+</html>

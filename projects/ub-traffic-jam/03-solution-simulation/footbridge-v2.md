@@ -1,5 +1,9 @@
 # What-if: footbridges over Peace Ave (model v2, 2026-12-22)
 
+> **Re-run before quoting (note added 2026-12-23).** These runs use the same bus-stop code as the runs
+> with a confirmed error ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)). Every
+> scenario here has it, so the comparison is even, but the numbers may change.
+
 **Question:** if the two signalised zebra crossings on Peace Ave between J05 and J13 were
 replaced by pedestrian footbridges, would traffic on the corridor improve?
 

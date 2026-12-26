@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="mn" data-l="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Симуляц · MOSS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:#0b55b3;color:#fff;font:400 15px/1.4 Overpass,"Segoe UI",Roboto,Arial,sans-serif}
+header{display:flex;align-items:center;gap:6px 18px;padding:6px 14px}
+header a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;text-underline-offset:4px;white-space:nowrap}
+header p{margin:0;flex:1;min-width:0}
+iframe{flex:1;width:100%;border:0;background:#2a9cc8;min-height:0}
+a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media(max-width:700px){header{flex-wrap:wrap;padding:2px 12px 8px}header p{order:3;flex-basis:100%;font-size:14px}header a:last-child{margin-left:auto}}
+</style>
+</head>
+<body>
+<header><a id="back" href="./"></a><p id="note"></p><a id="more"></a></header>
+<script>
+const G='https://github.com/badrallll/moss/blob/main/projects/ub-traffic-jam/03-solution-simulation/';
+const corner=['Замын тооллого биш, таамаг урсгалтай загвар. Хувилбаруудыг харьцуулна, минут амлахгүй.','A model with assumed traffic. It compares options and cannot promise minutes.'];
+const V={
+ j13:['corners/index.html','post-office-3d/README.md',...corner],
+ j16:['corners/j16.html','post-office-3d/README.md#the-other-three-corners',...corner],
+ j17:['corners/j17.html','post-office-3d/README.md#the-other-three-corners',...corner],
+ j18:['corners/j18.html','post-office-3d/README.md#the-other-three-corners',...corner],
+ square:['square/index.html','square-3d/README.md','Нотолгоо биш. «Өнөөдөр» хувилбарт автобусны буудлын алдаатай тул зөрүү ихэссэн байж магадгүй.','Not evidence. The “today” run has a bus-stop error, so the difference may be overstated.'],
+ junction:['junction/index.html','no-signal-junction/README.md','Санаа харуулсан хөдөлгөөнт зураг. Улаанбаатарын бодит уулзвар биш.','An animated idea, not a real junction in Ulaanbaatar.'],
+ city:['city/index.html','README.md#model-checks-and-3d-views','Улаан барилга нь анхны шүүлт, буулгах шийдвэр биш. Өндрийн ихэнх нь тооцоолсон. Гүүрний үр дүнг дахин шалгана. Нээгдэхэд удаж магадгүй.','Red buildings are a first screening, not a decision to demolish. Most heights are estimates. The footbridge results must be run again. It may open slowly.']
+};
+const q=new URLSearchParams(location.search).get('s'),v=V[Object.hasOwn(V,q)?q:'j13'];
+let en=false;try{en=localStorage.mossLang==='en'}catch{}
+if(en)document.documentElement.lang='en';
+back.textContent=en?'← All simulations':'← Бүх симуляц';more.textContent=en?'About this model':'Загварын тухай';more.href=G+v[1];note.textContent=v[en?3:2];
+document.title=(en?'Simulation':'Симуляц')+' · MOSS';
+const f=document.createElement('iframe');f.src=v[0];f.title=document.title;f.allow='fullscreen';document.body.append(f);
+</script>
+</body>
+</html>
