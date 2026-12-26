@@ -1,11 +1,11 @@
 # MOSS — Mongolian Open Source Services
 
-[![Where do Ulaanbaatar's traffic jams start? Map of Sukhbaatar Square with model traffic](docs/hero.png)](projects/ub-traffic-jam)
+[![Where do Ulaanbaatar's traffic jams start? Map of Sukhbaatar Square with model traffic](docs/hero.png)](https://badrallll.github.io/moss/)
 
 **Улаанбаатарын түгжрэл хаанаас эхэлдэг вэ?** MOSS бол түгжрэлийн жинхэнэ шалтгааныг өгөгдлөөр олох нээлттэй эхийн
 төсөл. Хэн ч шалгаж, засаж, нэмж болно.
 
-**[Асуудал / The problem](projects/ub-traffic-jam)** · **[Туслах / Help](#help-in-five-minutes)** · **[Хувь нэмэр / Contributors](#contributors)**
+**[Вэб хуудас / Website](https://badrallll.github.io/moss/)** · **[Асуудал / The problem](projects/ub-traffic-jam)** · **[Туслах / Help](#help-in-five-minutes)** · **[Хувь нэмэр / Contributors](CONTRIBUTORS.md)**
 
 *The picture is a computer model with assumed traffic, not a live view. Nothing has been measured on the street yet.*
 
@@ -60,12 +60,4 @@ To add code or data, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributors
 
-Ideas count as much as code.
-
-| Who | Contribution |
-|---|---|
-| [Badral](https://github.com/badrallll) | Started the project; research, model and code |
-| Enkhtaivan, CEO of ARSH | Idea: a camera system for counting traffic |
-| [Sukh-Ochir](https://github.com/Sukh-Ochir927) | Idea: a web viewer for the simulation ([#5](https://github.com/badrallll/moss/issues/5)) |
-
-Details and how to be added: [CONTRIBUTORS.md](CONTRIBUTORS.md).
+Everyone who has helped, with ideas as well as code: **[CONTRIBUTORS.md](CONTRIBUTORS.md)**.

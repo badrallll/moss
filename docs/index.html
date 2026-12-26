@@ -46,7 +46,6 @@ li::before{content:"";position:absolute;top:-19px;left:0;width:30px;height:30px;
 h3{font-size:22px;font-weight:800;margin-bottom:6px}li em{display:block;font-style:normal;font-weight:600;color:var(--red);margin-top:8px}
 .next{margin-top:44px;max-width:68ch}
 
-.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}.who>div{border-top:2px solid var(--blue);padding-top:16px}
 .help a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:6px 28px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .help a:first-child{border-top:1px solid var(--line)}#tasks{margin-top:32px}
 .help a b{font-size:21px;font-weight:800}.help a:hover b{text-decoration:underline;text-underline-offset:4px}.help a u{text-decoration:none;color:var(--blue);font-weight:600}
@@ -57,7 +56,7 @@ footer{background:var(--sign);color:#fff}footer .in{display:flex;flex-wrap:wrap;
  .hero canvas{position:relative;inset:auto;height:330px;order:3;display:block}.key{order:4}
  .say{padding-bottom:28px}.say>*{max-width:600px}.say p{font-size:18px}
  .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px}
- ol,.who{grid-template-columns:minmax(0,1fr)}li{border-top:0;border-left:8px solid var(--blue);padding:0 0 30px 28px}li::before{top:0;left:-19px}
+ ol{grid-template-columns:minmax(0,1fr)}li{border-top:0;border-left:8px solid var(--blue);padding:0 0 30px 28px}li::before{top:0;left:-19px}
  .help a{grid-template-columns:minmax(0,1fr) auto}.help a span{grid-row:2;grid-column:1/-1}
 }
 @media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav .x{display:none}}
@@ -114,19 +113,10 @@ footer{background:var(--sign);color:#fff}footer .in{display:flex;flex-wrap:wrap;
  <p class="note"><span lang="mn">Хариу бичихэд үнэгүй GitHub бүртгэл хэрэгтэй. Зургийг аюулгүй газраас ав, жолоо барьж байхдаа бүү ав.</span><span lang="en">You need a free GitHub account to reply. Take photos from a safe place, never while driving.</span></p>
 </div></section>
 
-<section class="band now" id="people"><div class="in">
- <h2><span lang="mn">Хувь нэмэр оруулсан хүмүүс</span><span lang="en">Contributors</span></h2>
- <div class="who">
-  <div><h3>Badral</h3><span lang="mn">Төслийг эхлүүлсэн. Судалгаа, загвар, код.</span><span lang="en">Started the project. Research, model and code.</span></div>
-  <div><h3><span lang="mn">Энхтайван, ARSH</span><span lang="en">Enkhtaivan, ARSH</span></h3><span lang="mn">Санаа: машин тоолох камерын систем.</span><span lang="en">Idea: a camera system for counting traffic.</span></div>
-  <div><h3>Sukh-Ochir</h3><span lang="mn">Санаа: загварыг вэб дээр хэн ч үзэх боломж.</span><span lang="en">Idea: let anyone watch the model on the web.</span> <a href="https://github.com/badrallll/moss/issues/5">#5</a></div>
- </div>
- <p class="next"><a href="https://github.com/badrallll/moss/blob/main/CONTRIBUTORS.md"><span lang="mn">Бүх жагсаалт, нэрээ нэмүүлэх заавар</span><span lang="en">Full list, and how to be added</span></a></p>
-</div></section>
 </main>
 
 <footer class="band"><div class="in">
- <p><b>MOSS, Mongolian Open Source Services.</b> <span lang="mn">Код: MIT. Өгөгдөл, бичвэр: CC BY 4.0, эх сурвалж өөрөөр заагаагүй бол.</span><span lang="en">Code: MIT. Data and text: CC BY 4.0, unless a source says otherwise.</span></p>
+ <p><b>MOSS, Mongolian Open Source Services.</b> <span lang="mn">Код: MIT. Өгөгдөл, бичвэр: CC BY 4.0, эх сурвалж өөрөөр заагаагүй бол.</span><span lang="en">Code: MIT. Data and text: CC BY 4.0, unless a source says otherwise.</span> <a href="https://github.com/badrallll/moss/blob/main/CONTRIBUTORS.md"><span lang="mn">Тусалсан хүмүүс</span><span lang="en">Contributors</span></a></p>
  <p><span lang="mn">Газрын зураг:</span><span lang="en">Map:</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. <span lang="mn">Загвар:</span><span lang="en">Model:</span> <a href="https://eclipse.dev/sumo/">Eclipse SUMO</a>.</p>
 </div></footer>
 
