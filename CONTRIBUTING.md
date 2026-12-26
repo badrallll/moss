@@ -16,3 +16,5 @@ Anyone can contribute: engineers, students, drivers, city staff.
 
 ## Workflow
 Fork → branch → change → pull request. One topic per pull request.
+
+Add yourself to [CONTRIBUTORS.md](CONTRIBUTORS.md) in the same pull request. Ideas, data and photos count too.

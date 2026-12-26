@@ -1,5 +1,16 @@
 # MOSS — Mongolian Open Source Services
 
+[![Where do Ulaanbaatar's traffic jams start? Map of Sukhbaatar Square with model traffic](docs/hero.png)](https://badrallll.github.io/moss/)
+
+**Улаанбаатарын түгжрэл хаанаас эхэлдэг вэ?** MOSS бол түгжрэлийн жинхэнэ шалтгааныг өгөгдлөөр олох нээлттэй эхийн
+төсөл. Хэн ч шалгаж, засаж, нэмж болно.
+
+**[Вэб хуудас / Website](https://badrallll.github.io/moss/)** · **[Асуудал / The problem](projects/ub-traffic-jam)** · **[Туслах / Help](#help-in-five-minutes)** · **[Хувь нэмэр / Contributors](CONTRIBUTORS.md)**
+
+*The picture is a computer model with assumed traffic, not a live view. Nothing has been measured on the street yet.*
+
+---
+
 An online, open-source database of engineering work on real Mongolian problems.
 Each project goes from **understanding a problem**, through **measured research**,
 to a **tested solution** — and publishes its data, code and findings in the open
@@ -29,15 +40,24 @@ Template: [docs/project-template.md](docs/project-template.md)
 | 001 | UB traffic jam problem | 1 — Understand | [projects/ub-traffic-jam](projects/ub-traffic-jam) |
 | 002 | UB winter air pollution | 1 — Understand | [projects/ub-winter-air](projects/ub-winter-air) |
 
-[![UB traffic simulation: Peace Ave today vs a one-way loop round Sukhbaatar Square](projects/ub-traffic-jam/03-solution-simulation/results/media/corridor-today-vs-loop-20min.png)](projects/ub-traffic-jam#simulation)
-
-*001: Peace Ave simulation, minute 20, today (top) vs a one-way loop round Sukhbaatar Square (bottom). Synthetic demand, not yet calibrated.*
-
 ## Licenses
 
 - Code: MIT ([LICENSE](LICENSE))
 - Data and write-ups: CC BY 4.0, unless a source's license says otherwise (noted per dataset)
 
-## Contributing
+## Help in five minutes
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+You do not have to be an engineer. A free GitHub account is enough.
+
+| Туслах | Help | Where |
+|---|---|---|
+| Замын хугацаагаа бичих | Time your commute on Peace Avenue | [#2](https://github.com/badrallll/moss/issues/2) |
+| Уулзварын зураг илгээх | Send a junction photo, taken from a safe place | [#1](https://github.com/badrallll/moss/issues/1) |
+| Буруу байршлыг засах | Fix a wrong location | [#3](https://github.com/badrallll/moss/issues/3) |
+| Дараагийн уулзварыг сонгох | Choose the next junction to study | [#4](https://github.com/badrallll/moss/issues/4) |
+
+To add code or data, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Contributors
+
+Everyone who has helped, with ideas as well as code: **[CONTRIBUTORS.md](CONTRIBUTORS.md)**.
