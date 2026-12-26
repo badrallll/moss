@@ -1,5 +1,5 @@
 id,name,name_mn,type,lat,lon,district,evidence,sources,signalised,sumo_junction,cycle_s,peak_hours,peak_volume_veh_h,avg_delay_s,queue_m,main_cause,status,researcher
-J01,East 4-way intersection,Зүүн 4 зам,junction,47.9188076,106.9410743,Bayanzurkh,"Worst measured delay 192.4 s/veh (JICA 2022); on Peace Ave; flyover designed 2013, not built",jica22;jica13m,yes,cluster_318126753_804743254_804743279_804743361,,,,,,,candidate,
+J01,East 4-way intersection,Зүүн 4 зам,junction,47.9188076,106.9410743,Bayanzurkh,"Worst calculated delay 192.4 s/veh (JICA 2022, from counts, not timed); on Peace Ave; flyover designed 2013, not built",jica22;jica13m,yes,cluster_318126753_804743254_804743279_804743361,,,,,,,candidate,
 J02,Bayanburd intersection,Баянбүрд,junction,47.9304611,106.8767539,Bayangol,Delay 185.3 s/veh (JICA 2022),jica22,no (in OSM),2097041767,,,,,,,candidate,
 J03,No. 17 intersection,17-р уулзвар,junction,,,,Delay 183.4 s/veh (JICA 2022) — exact location to confirm,jica22,,,,,,,,,needs location,
 J04,Sapporo intersection,Саппоро,junction,47.9125311,106.8528648,Bayangol,Delay 160.9 s/veh (JICA 2022); >70k veh/day (WB 2024); busiest of 12 surveyed in 2009 at 96k veh/day; flyover planned,jica22;wb24;jica09s;jica13m,yes,cluster_2697621683_2697621709,,,,,,,candidate,

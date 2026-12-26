@@ -1,5 +1,10 @@
 # Fixing the corridor as a system (model v2 + pedestrians, 2026-12-22)
 
+> **Re-run before quoting (note added 2026-12-23).** The *today* case (B0) used 10 m bus stops for
+> 12 m buses, so the gains over today may be overstated ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)).
+> "Trips done" is also a share of each scenario's own demand: with 30 % fewer cars (B1 → B3) it
+> rises from 75 to 91 %, while the number of vehicles that finish falls from 4,666 to 4,049.
+
 **Question:** fixing one junction moves the jam to the next (J16 → J13 → J05, `sw-se-package.md`).
 What fixes the corridor as a whole?
 

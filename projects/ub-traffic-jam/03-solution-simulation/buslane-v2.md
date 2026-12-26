@@ -1,5 +1,9 @@
 # Peace Ave bus lane in the model (corridor model v2, 2026-12-20)
 
+> **Re-run before quoting (note added 2026-12-23).** L0 and L1 used 10 m bus stops for 12 m buses,
+> and the lane was cut at 10 places, including J13 and J16 ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)).
+> The peak-spread case (L3) also ran for 120 simulated minutes, the others for 90.
+
 **Model comparison, not a forecast** (demand not calibrated). Script:
 [`scripts/study_buslane_v2.py`](../scripts/study_buslane_v2.py), data:
 [`results/buslane-v2.csv`](results/buslane-v2.csv).

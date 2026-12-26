@@ -1,5 +1,10 @@
 # Peace Ave corridor, West 4-way to East 4-way: scenario test (v0.1, 2026-12-08)
 
+> **Superseded (note added 2026-12-23).** This is the first model (v1). It had missing signals, wrong lanes
+> at J16 and jams that locked up at junctions and never cleared ([calibration log](peace-ave-calibration.md)).
+> The one-way loop, its best option, made things worse once pedestrians were added
+> ([sw-se-package.md](sw-se-package.md)). Kept as a record; do not use it for a proposal.
+
 Status: **model result, not a field measurement.** Demand is synthetic and the model is not
 calibrated. Treat the numbers as a comparison between options, not as a forecast.
 

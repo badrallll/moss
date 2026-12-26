@@ -1,0 +1,167 @@
+{
+ "origin": [
+  106.9177,
+  47.9186
+ ],
+ "hotspots": [
+  {
+   "id": "J01",
+   "name": "East 4-way intersection",
+   "name_mn": "Зүүн 4 зам",
+   "type": "junction",
+   "x": 1743.8,
+   "y": 23.0,
+   "evidence": "Worst measured delay 192.4 s/veh (JICA 2022); on Peace Ave; flyover designed 2013, not built"
+  },
+  {
+   "id": "J02",
+   "name": "Bayanburd intersection",
+   "name_mn": "Баянбүрд",
+   "type": "junction",
+   "x": -3054.8,
+   "y": 1311.5,
+   "evidence": "Delay 185.3 s/veh (JICA 2022)"
+  },
+  {
+   "id": "J04",
+   "name": "Sapporo intersection",
+   "name_mn": "Саппоро",
+   "type": "junction",
+   "x": -4837.0,
+   "y": -671.1,
+   "evidence": "Delay 160.9 s/veh (JICA 2022); >70k veh/day (WB 2024); busiest of 12 surveyed in 2009 at 96k veh/day; flyover planned"
+  },
+  {
+   "id": "J05",
+   "name": "West 4-way intersection",
+   "name_mn": "Баруун 4 зам",
+   "type": "junction",
+   "x": -1507.1,
+   "y": -360.9,
+   "evidence": "Delay 149.0 s/veh (JICA 2022); >70k veh/day (WB 2024); flyover planned"
+  },
+  {
+   "id": "J06",
+   "name": "Officers' Palace intersection",
+   "name_mn": "Офицерын уулзвар",
+   "type": "junction",
+   "x": 3917.7,
+   "y": -266.6,
+   "evidence": "City multi-level junction phase 1 (design done 2026)"
+  },
+  {
+   "id": "J07",
+   "name": "Monos intersection",
+   "name_mn": "Моносын уулзвар",
+   "type": "junction",
+   "x": -6679.4,
+   "y": -792.3,
+   "evidence": "City multi-level junction phase 1 (design done 2026)"
+  },
+  {
+   "id": "J09",
+   "name": "Peace Bridge",
+   "name_mn": "Энхтайвны гүүр",
+   "type": "railway crossing",
+   "x": -350.0,
+   "y": -1196.4,
+   "evidence": "One of 6 railway crossings; >60k veh/day (WB 2024); 49k/day in 2012"
+  },
+  {
+   "id": "J10",
+   "name": "Narny Bridge",
+   "name_mn": "Нарны гүүр",
+   "type": "railway crossing",
+   "x": -1808.3,
+   "y": -1540.2,
+   "evidence": "One of 6 railway crossings; >60k veh/day (WB 2024)"
+  },
+  {
+   "id": "J12",
+   "name": "Chinggis Ave near Yarmag",
+   "name_mn": "Яармаг",
+   "type": "road section",
+   "x": -8033.8,
+   "y": -5214.1,
+   "evidence": ">60k veh/day (WB 2024) — point is Yarmag district centre, exact section to confirm"
+  },
+  {
+   "id": "J13",
+   "name": "Sukhbaatar Sq. SW corner / Central Post Office",
+   "name_mn": "Сүхбаатарын талбай баруун урд булан (Төв шуудан)",
+   "type": "junction",
+   "x": -108.2,
+   "y": -202.4,
+   "evidence": "Peace Ave × Sükhbaatar St / Chinggis Ave. In UNESCAP VCR table; Reported by MOSS contributor as a major problem (local knowledge, 2026-12-08)"
+  },
+  {
+   "id": "J14",
+   "name": "Wrestling Palace junction",
+   "name_mn": "Бөхийн өргөө",
+   "type": "junction",
+   "x": 1311.3,
+   "y": -81.4,
+   "evidence": "Peace Ave junction in UNESCAP VCR table"
+  },
+  {
+   "id": "J15",
+   "name": "25th Pharmacy junction",
+   "name_mn": "25-р эмийн сан",
+   "type": "junction",
+   "x": -2835.4,
+   "y": -467.6,
+   "evidence": "Peace Ave junction in UNESCAP VCR table"
+  },
+  {
+   "id": "J16",
+   "name": "Sukhbaatar Sq. SE corner",
+   "name_mn": "Сүхбаатарын талбай зүүн урд булан",
+   "type": "junction",
+   "x": 156.7,
+   "y": -159.2,
+   "evidence": "Peace Ave × University St / Olympic St. 15 incoming lanes in SUMO model. Reported by MOSS contributor as a major problem (local knowledge, 2026-12-08)"
+  },
+  {
+   "id": "J17",
+   "name": "Sukhbaatar Sq. NE corner",
+   "name_mn": "Сүхбаатарын талбай зүүн хойд булан",
+   "type": "junction",
+   "x": 55.2,
+   "y": 400.3,
+   "evidence": "Sambuu St × University St. Reported by MOSS contributor as a major problem (local knowledge, 2026-12-08)"
+  },
+  {
+   "id": "J18",
+   "name": "Sukhbaatar Sq. NW corner",
+   "name_mn": "Сүхбаатарын талбай баруун хойд булан",
+   "type": "junction",
+   "x": -160.4,
+   "y": 384.8,
+   "evidence": "Sükhbaatar St × Sambuu St. Reported by MOSS contributor as a major problem (local knowledge, 2026-12-08)"
+  },
+  {
+   "id": "J19",
+   "name": "Sukhbaatar Sq. east side",
+   "name_mn": "Сүхбаатарын талбай зүүн тал",
+   "type": "junction",
+   "x": 88.0,
+   "y": 147.1,
+   "evidence": "Amar St × University St. Reported by MOSS contributor as a major problem (local knowledge, 2026-12-08)"
+  }
+ ],
+ "counts": {
+  "0": 238492,
+  "1": 187,
+  "3": 368,
+  "4": 2250,
+  "2": 2866
+ },
+ "hotspot_r": 500.0,
+ "lane_w": 3.5,
+ "extra": 6.5,
+ "n_buildings": 244163,
+ "n_roads": 24669,
+ "downloaded": "2026-12-14",
+ "levels_tagged": 3783,
+ "expect_mb": 28.7
+}

@@ -1,5 +1,11 @@
 # Demand what-ifs vs junction fixes (corridor model v2, 2026-12-20)
 
+> **Re-run before quoting (note added 2026-12-23).** The peak-spread cases ran for 120 simulated
+> minutes and the others for 90, so their gain may come only from the extra time. "Trips done" is a
+> share of each scenario's own demand: with 30 % fewer cars (D0 → D3) it rises from 52 to 64 %, while
+> the number of trips that finish falls from 3,279 to 2,860. The bus stops have the error described
+> [here](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models).
+
 **Model comparison, not a forecast.** Demand is synthetic and not calibrated; the model jams
 even at 42 % of the synthetic demand, so its capacity is too low. Use the ranking, not the
 numbers. Script: [`scripts/study_demand_v2.py`](../scripts/study_demand_v2.py),
@@ -8,7 +14,7 @@ data: [`results/demand-v2.csv`](results/demand-v2.csv).
 ## Set-up
 Peace Ave corridor model v2, step 0.5 s, m2 drivers, 60 buses/h each way, 3 seeds each.
 Reference demand = 60 % of 10,286 trips/h. Cars may use every lane (the bus lane was not
-modelled in this run; see [SOLUTION-MAP.md](../SOLUTION-MAP.md#model-gap-the-bus-lane)).
+modelled in this run; see [SOLUTION-MAP.md](../SOLUTION-MAP.md#model-gap-the-bus-lane-now-modelled)).
 
 ## Results (mean of 3 seeds)
 

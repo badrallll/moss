@@ -1,5 +1,8 @@
 # Why J13 and J16 stay jammed, and a package of fixes (model v2 + pedestrians, 2026-12-22)
 
+> **Re-run before quoting (note added 2026-12-23).** The *today* case (K0) used 10 m bus stops for
+> 12 m buses, so the gains over today may be overstated ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)).
+
 **Question:** in every footbridge scenario the SW (J13) and SE (J16) corners of Sukhbaatar Square
 stay jammed. Why, and what clears them?
 

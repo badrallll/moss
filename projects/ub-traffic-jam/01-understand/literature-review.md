@@ -1,7 +1,8 @@
 # What causes Ulaanbaatar's traffic jams — what existing studies say
 
-Desk research, 2026-12-08. Every claim links to its source; numbers are as the
-source states them and are **not yet checked by MOSS**. Where sources disagree it
+Desk research, 2026-12-08, corrected 2026-12-23. Every claim links to its source; numbers are as
+the source states them and are **not yet checked by MOSS**. Newer and wider: the
+[December 2026 report](../reports/UB%20traffic%20main%20problem%20and%20focus.md). Where sources disagree it
 is flagged. This is the starting point for Stage 1, not its result.
 
 ## How bad it is
@@ -19,8 +20,11 @@ is flagged. This is the starting point for Stage 1, not its result.
 ### 1. Car numbers grew far faster than roads (every source agrees)
 - Registered vehicles in UB: **40,991 (2000) → 697,870 (2023)**, ×17. Road network
   **344.5 → 1,181.5 km (2000–2021)**, ×3.4. [ADB 2025][adb25ssa]
-- Since 2010: vehicles **+9.5 %/year**, roads **+1.5 %/year**. Road density less than half of
-  a Japanese city with similar car numbers. [JICA 2022][jica22]
+- Since 2010: vehicles **+9.5 %/year**, roads **+1.5 %/year** in [JICA 2022][jica22]. The statistics
+  office table gives less: **+6.1 %/year for 2012–2025** and no growth in 2025
+  ([data](../data/processed/ub-vehicles-nso.csv)), after the city limited new plates in 2024
+  ([ikon 2026](https://ikon.mn/n/3leb)). Road density is less than half of a Japanese city with
+  similar car numbers. [JICA 2022][jica22]
 - Now **800,000+ registered, up to 450,000 on the road per day**; 74 % over 10 years old. [Mongolia Weekly 2026][mw26]
 - The city's own claim: network supports **~84,000 vehicles** while **600,000+** use it daily. [MONTSAME 2025][montsame25] *(method not stated — treat as a rough claim)*
 
@@ -39,8 +43,10 @@ is flagged. This is the starting point for Stage 1, not its result.
 - ~60 % of residents live in ger areas, mostly on unpaved roads with poor bus access. [ADB 2025][adb25ssa], [UNESCAP 2021][escap21]
 
 ### 4. Junctions are poorly managed  ← most relevant to MOSS Stage 2
-- **408 intersections, 154 of them (38 %)** — the English report says 154 are *not*
-  signalised, the Mongolian version says 154 *are*. **Conflict: verify.** [JICA 2022 EN][jica22], [JICA 2022 MN][jica22mn]
+- **408 intersections, 154 of them (38 %) signalised** in 2022. The English report also says the
+  opposite in two places, but the Mongolian version and two other passages of the English one say
+  signalised. [JICA 2022 EN][jica22], [JICA 2022 MN][jica22mn] In November 2026 the city counted
+  176 working signals ([ikon 2026](https://ikon.mn/n/3rq3)).
 - **Many U-turns at intersections** cause congestion. [JICA 2022][jica22]
 - Junction traffic management and safety facilities are **"insufficient and ineffective"**, causing delays and crashes. [World Bank 2021][wb21]
 - JICA 2009 named three main factors: **road-user behaviour, weak control by police,
@@ -51,9 +57,16 @@ is flagged. This is the starting point for Stage 1, not its result.
   in the centre. [JICA 2022][jica22], [World Bank 2021][wb21]
 
 ### 6. Weak public transport pushes people into cars
-- 1,152 buses on 133 routes (2025). [ADB 2025][adb25rrp] Buses ≈ 2 % of vehicles but >60 % of people depend on them. [Ganbaatar 2026][st26]
-- Cars make 56 % of trips, buses 24 %. [Mongolia Weekly 2026][mw26]
-- Buses share the jam (no BRT built; BRT planned since 2009–2016 but stalled). [JICA 2022][jica22], [World Bank 2024][wb24]
+- 1,152 buses on 133 routes (2025) [ADB 2025][adb25rrp]; 1,197 buses on 137 routes in December 2026 ([ikon 2026](https://ikon.mn/n/3s69)).
+- **How people travel (2022 survey of 15,000 households): 64 % of trips by car, 24 % by bus, 11 % on
+  foot or by bicycle.** [legalinfo 2023][legal23] The often-quoted "over 60 % depend on buses"
+  [Ganbaatar 2026][st26] is an old figure, from about 2007–2011. "56 % car, 24 % bus" is the mayor's
+  figure for trips to work and school ([ikon 2026](https://ikon.mn/n/3q8v)).
+- Buses share the jam. A first bus rapid transit line now has an approved loan, but in the north of
+  the city: Peace Avenue was taken out of the study when a metro was announced there in 2023, and
+  that metro is now stalled. [ADB 2025](https://www.adb.org/sites/default/files/project-documents/55279/55279-001-iee-en_3.pdf), [ikon 2026](https://ikon.mn/n/3riz)
+  The same November 2026 article says high-capacity buses will run on three routes in 2027, Peace Avenue among them;
+  we found no budget or design for it.
 - Bus GPS/smart-card data is held by the card operator and **not fully shared with the city**. [JICA 2022][jica22]
 
 ### 7. Behaviour and enforcement
@@ -72,23 +85,25 @@ is flagged. This is the starting point for Stage 1, not its result.
 |---|---|---|
 | Weekday plate-number restriction (permanent) | ~20 % fewer cars on working days | [UNESCAP 2021][escap21] |
 | Odd/even plates, 20 days, Aug–Sep 2023 | Congestion level 86–92 % → 52 % on workdays; cars −30 % | Traffic Control Centre via [ubn.mn 2023][ubn23] |
-| Bus-only first lane on Peace Ave | not measured in sources | [UNESCAP 2021][escap21] |
-| Planned: Tuul Highway (2027), new ring road | city claims −15 % and −40 % congestion | [MONTSAME 2025][montsame25] |
+| Odd/even plates, one Monday in Aug 2022 against Aug 2021 | vehicles −46 %, speed 7–8 → 17–18 km/h | Traffic Control Centre via [shuud.mn 2022](https://www.shuud.mn/a/542815) |
+| Bus-only first lane on Peace Ave, enforced since Aug 2025 | route M1 10.6 → 11.8 km/h (2024 → 2025); other city figures range from +2.7 % to about +50 %; waits 8–10 → 3–5 min claimed in August 2025, about 11 min on average in September 2026; no method published | [ikon 2025](https://ikon.mn/n/3jha), [ikon 2025](https://ikon.mn/n/3hd5), [gogo 2025](https://gogo.mn/r/0w1gkg), [dorgio 2026](https://dorgio.mn/p/162520) |
+| Tuul expressway: **dropped** in 2026. Ring roads: studies only | the city had claimed −15 % and −40 % congestion | [ikon 2026](https://ikon.mn/n/3rhi), [ikon 2026](https://ikon.mn/n/3riz), [MONTSAME 2025][montsame25] |
 | Planned: smart signals at 176 junctions, more buses | — | [Mongolia Weekly 2026][mw26] |
-| Planned: cable car (4.2 km), metro (17.7 km) | — | [France 24 2026][f24], [World Bank 2024][wb24] |
+| Cable car (4.2 km): built, not yet open. Metro (19.4 km): stalled | — | [ikon 2026](https://ikon.mn/n/3sb3), [ikon 2026](https://ikon.mn/n/3riz) |
 
 ## What this means for MOSS
 
 1. **The problem is clearly visible** — every source agrees, with measured speeds. Stage 1's
    job is now *where and when exactly*, not *whether*.
 2. **The big causes (1–3) are structural** and need years and billions. **Causes 4–5
-   (junctions, U-turns, parking, signals) are cheap and local** — exactly what Stage 2
-   (one study per junction) and Stage 3 (simulation) can help with.
+   (junctions, U-turns, parking, signals) are cheap and local**, so MOSS can help there. Since
+   2026-12-23 the aim is narrower: keep buses moving on Peace Avenue, and measure it in people's
+   minutes ([README](../README.md)).
 3. **Gap we can fill:** a 2026 study says there is *"limited analysis of where and when
    traffic congestion occurs in Ulaanbaatar"* and *"absence of integrated and predictive
    modelling"*. [Ganbaatar 2026][st26] — open, junction-level data + SUMO model is that.
 4. **Data to request:** JICA 2019 traffic survey counts; signal timing plans; the list of
-   signalised junctions (to settle the 154 conflict); Traffic Control Centre congestion index
+   signalised junctions; Traffic Control Centre congestion index
    series; bus GPS data.
 
 ## Sources
@@ -117,7 +132,7 @@ is flagged. This is the starting point for Stage 1, not its result.
 - World Bank (2026) Mongolia Economic Update — [wb26]
 - ADB (2025) UB Transport Improvement Project 1: Sector Assessment — [adb25ssa]; Report and Recommendation — [adb25rrp]
 - JICA (2009) City master plan study — [jica09]; (2013) Urban master plan implementation — [jica13]; (2022) Data collection study, EN — [jica22] / MN — [jica22mn]
-- UNESCAP (2021) SUTI mobility assessment, Ulaanbaatar — [escap21]
+- UNESCAP (2021; the cover says 2019) SUTI mobility assessment, Ulaanbaatar — [escap21]
 - Ganbaatar, U. (2026) Spatio-temporal analysis of traffic congestion in UB — [st26]
 - Legalinfo (2023) Draft law needs assessment on reducing UB congestion — [legal23]
 - NSO (2025) Mongolian Statistical Yearbook — [nso25]

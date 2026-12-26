@@ -5,7 +5,7 @@
 **Улаанбаатарын түгжрэл хаанаас эхэлдэг вэ?** MOSS бол түгжрэлийн жинхэнэ шалтгааныг өгөгдлөөр олох нээлттэй эхийн
 төсөл. Хэн ч шалгаж, засаж, нэмж болно.
 
-**[Вэб хуудас / Website](https://badrallll.github.io/moss/)** · **[Асуудал / The problem](projects/ub-traffic-jam)** · **[Туслах / Help](#help-in-five-minutes)** · **[Хувь нэмэр / Contributors](CONTRIBUTORS.md)**
+**[Вэб хуудас / Website](https://badrallll.github.io/moss/)** · **[Симуляц / Simulations](https://badrallll.github.io/moss/sim/)** · **[Асуудал / The problem](projects/ub-traffic-jam)** · **[Туслах / Help](#help-in-five-minutes)** · **[Хувь нэмэр / Contributors](CONTRIBUTORS.md)**
 
 *The picture is a computer model with assumed traffic, not a live view. Nothing has been measured on the street yet.*
 

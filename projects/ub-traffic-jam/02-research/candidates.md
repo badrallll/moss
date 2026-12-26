@@ -5,7 +5,7 @@
 Seeded from published studies and city plans, **before** MOSS has its own measurements.
 Full table: [`hotspots.csv`](hotspots.csv). Stage 1 speed data will confirm, re-rank or drop these.
 
-## Ranked by measured delay (JICA 2022 bottleneck survey)
+## Ranked by calculated delay (JICA 2022 bottleneck survey)
 
 | Rank | ID | Intersection | Delay per vehicle | Other evidence |
 |---|---|---|---|---|
@@ -15,7 +15,9 @@ Full table: [`hotspots.csv`](hotspots.csv). Stage 1 speed data will confirm, re-
 | 4 | J04 | **Sapporo** (Саппоро) | **161 s** | >70k veh/day; busiest of 12 junctions surveyed in 2009 (96k/day) |
 | 5 | J05 | **West 4-way** (Баруун 4 зам) | **149 s** | >70k veh/day |
 
-A wait of 150–190 s per vehicle means roughly **2–3 signal cycles** to get through.
+A wait of 150–190 s per vehicle means roughly **2–3 signal cycles** to get through. JICA worked these
+out from counts, signal phases and road widths with the Highway Capacity Manual (p. 3-64); nobody
+timed them on the street. They count vehicles, not people.
 
 ## Also named in studies or city plans
 

@@ -1,5 +1,11 @@
 # Fewer lanes, pedestrian islands, hard bus lane at J13/J16 (2026-12-22)
 
+> **Re-run before quoting (note added 2026-12-23).** B0 used 10 m bus stops for 12 m buses, and the
+> bus lane was cut at 10 places, including J13 and J16 ([details](chain-failure.md#two-errors-found-in-the-earlier-v2-bus-models)).
+> Counted in people, the bus lane (C1) looks better than in this table: about 10 % more people get
+> through than in B1, although 2 % fewer vehicles do. This uses a 2011 street count of people per
+> vehicle; rebuild with `scripts/recount_people.py`.
+
 **Prompt:** a comment on the Facebook group post: the J13 crossroads is too big for one yellow
 box; reduce the lanes first, add islands between the lanes for pedestrians, make hard-wall bus
 lanes. Tested on top of the system package (`system-package.md`, B1), 60 % car demand,
