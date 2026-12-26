@@ -5,6 +5,8 @@
 **Товчхондоо:** Сайн дурынхан машин, автобусыг тоолж, MOSS зөвхөн тоог нь цуглуулна. Бичлэг, царай, улсын дугаар
 хадгалахгүй. Эхлээд гараар тоолно. Төхөөрөмжийг хуулийн шаардлага тодорхой болсны дараа л тавина.
 
+**[A safer counter network](network.md)**: how the devices would protect people, with a 1-minute video.
+
 ## The question
 
 **In the evening peak, which junction blocks first: the Central Post Office (J13) or the square's south-east corner (J16)?**
