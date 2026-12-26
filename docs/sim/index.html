@@ -17,7 +17,8 @@ h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-weight:800;line-height:1.12;text-wrap:b
 h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:22px}
 a{color:inherit;text-underline-offset:4px}a:focus-visible,button:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
 img{display:block;width:100%;height:auto;border-radius:6px;object-fit:cover}
-.lead{max-width:66ch;margin-top:14px}
+.lead{max-width:66ch;margin-top:14px}.lead a{font-weight:600}
+video{display:block;width:100%;max-width:1000px;height:auto;margin-top:28px;border-radius:6px;background:#041a3a}
 header{background:var(--sign);color:#fff;padding:0 var(--side) clamp(32px,4vw,52px)}
 nav{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:16px 0 clamp(28px,4vw,48px)}
 nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}nav a:first-child{font-size:24px;font-weight:800;margin-right:auto;text-decoration:none}
@@ -48,7 +49,7 @@ footer{background:var(--sign);color:#fff;font-size:15px}footer p{max-width:80ch}
 <header>
  <nav><a href="../">MOSS</a><a href="https://github.com/badrallll/moss">GitHub</a><button id="lang" type="button"><span lang="mn">English</span><span lang="en">Монгол</span></button></nav>
  <h1><span lang="mn">Бүх симуляц</span><span lang="en">Every simulation</span></h1>
- <p class="lead"><span lang="mn">Загварын машины тоог гудамжинд тоолоогүй, таамагласан. Тиймээс аль засвар нь илүү болохыг харьцуулж болно, харин гудамжинд яг хэдэн минут хэмнэхийг хэлж чадахгүй.</span><span lang="en">The traffic in these models is assumed, not counted on the street. They can show which fix is better than another. They cannot say how many minutes it would save in real life.</span></p>
+ <p class="lead"><span lang="mn">Загварын машины тоог гудамжинд тоолоогүй, таамагласан. Тиймээс аль засвар нь илүү болохыг харьцуулж болно, харин гудамжинд яг хэдэн минут хэмнэхийг хэлж чадахгүй. <a href="#counter">Бодитоор хэрхэн тоолох вэ, 1 минутын видео</a></span><span lang="en">The traffic in these models is assumed, not counted on the street. They can show which fix is better than another. They cannot say how many minutes it would save in real life. <a href="#counter">How we plan to count for real, a 1-minute video</a></span></p>
 </header>
 <main>
 <section class="band">
@@ -86,6 +87,13 @@ footer{background:var(--sign);color:#fff;font-size:15px}footer p{max-width:80ch}
  <p class="lead"><span lang="mn">Алдаагаа нуухгүйн тулд үлдээв.</span><span lang="en">We keep them so our mistakes stay visible.</span></p>
  <div class="rows plain" id="old"></div>
 </section>
+<section class="band" id="counter">
+ <h2><span lang="mn">Дараагийн алхам: бодитоор тоолох</span><span lang="en">Next step: count for real</span></h2>
+ <p class="lead"><span lang="mn">Энэ нь төлөвлөгөө. Төхөөрөмж хараахан байхгүй, видеон дахь тоо бүгд жишээ. Зураг төхөөрөмжөөс гарахгүй, зөвхөн тоо гарна.</span><span lang="en">This is a plan. No device exists yet and every number in the video is an example. The picture never leaves the device, only numbers do.</span></p>
+ <video lang="mn" controls playsinline preload="none" width="1920" height="1080" poster="img/counter-mn.jpg" src="video/moss-counter-mn.mp4" aria-label="MOSS тоолуурын төлөвлөгөө, 1 минут"></video>
+ <video lang="en" controls playsinline preload="none" width="1920" height="1080" poster="img/counter-en.jpg" src="video/moss-counter-en.mp4" aria-label="The MOSS counter plan, 1 minute"></video>
+ <div class="act"><a href="https://github.com/badrallll/moss/blob/main/projects/ub-traffic-jam/counter/network.md"><span lang="mn">Төлөвлөгөөг унших</span><span lang="en">Read the plan</span></a></div>
+</section>
 </main>
 <footer class="band"><p><span lang="mn">Газрын зураг:</span><span lang="en">Map:</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). <span lang="mn">Загвар:</span><span lang="en">Models:</span> <a href="https://eclipse.dev/sumo/">Eclipse SUMO</a><span lang="mn">, MOSS-ийн өөрийн загвар.</span><span lang="en"> and our own.</span> <a href="https://github.com/badrallll/moss/tree/main/projects/ub-traffic-jam/03-solution-simulation"><span lang="mn">Код ба өгөгдөл</span><span lang="en">Code and data</span></a></p></footer>
 <script>
@@ -120,7 +128,7 @@ $('old').innerHTML=[
 ].map(row).join('');
 const setL=l=>{R.dataset.l=R.lang=l;document.title=l==='en'?'Simulations · MOSS':'Симуляцууд · MOSS';try{localStorage.mossLang=l}catch{}};
 try{if(localStorage.mossLang==='en')setL('en')}catch{}
-$('lang').onclick=()=>setL(R.dataset.l==='mn'?'en':'mn');
+$('lang').onclick=()=>{document.querySelectorAll('video').forEach(v=>v.pause());setL(R.dataset.l==='mn'?'en':'mn')};
 }
 </script>
 </body>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSS тоолуур · кино</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>html,body{margin:0;height:100%;background:#041a3a}canvas{display:block;width:100vw;max-height:100vh;object-fit:contain;margin:auto}</style>
+</head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="../../../../docs/hero-data.js"></script><script src="map-data.js"></script>
+<script>
+/* A 60-second film about the planned counter network. Every frame is drawn from its time alone, so it can be rendered
+   frame by frame (render-video.js) or watched here. ?lang=en for English, ?t=25 to start at a second.
+   All counts and times are invented examples. Streets: OpenStreetMap. Cars in scene 1: one SUMO run (HERO). */
+const Q=new URLSearchParams(location.search),EN=Q.get('lang')==='en',T=(m,e)=>EN?e:m;
+const cv=document.getElementById('c'),c=cv.getContext('2d'),W=1920,H=1080,B=880,FPS=30,LEN=60;     // B: bottom of the picture, captions below
+const C={sign:'#0b55b3',deep:'#083f88',road:'#06306b',bld:'#2a72cf',edge:'#5b98e6',red:'#ff4a3d',yel:'#ffd23f',ink:'#041a3a',dim:'#a9c8f2',green:'#5fe0a0'};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},at=(t,a,d=.6)=>ez((t-a)/d),mix=(a,b,k)=>a+(b-a)*k;
+const font=(w,s)=>{c.font=`${w} ${s}px Overpass,Arial,sans-serif`};
+const text=(s,x,y,w,z,col='#fff',al='left')=>{font(w,z);c.fillStyle=col;c.textAlign=al;c.textBaseline='alphabetic';c.fillText(s,x,y)};
+const box=(x,y,w,h,r,col)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+const fade=(a,f)=>{if(a<=0)return;c.save();c.globalAlpha*=cl(a);f();c.restore()};
+const poly=(p,col)=>{c.beginPath();for(const q of p)c.lineTo(q[0],q[1]);c.closePath();if(col){c.fillStyle=col;c.fill()}};
+
+/* ---------- scenes and captions ---------- */
+const CUT=[0,7.5,20,32.5,45,52.5,60];
+const CAP=[
+ [0,'Түгжрэл хаанаас эхэлдэг вэ?','Where does the jam start?'],
+ [3.8,'MOSS гудамжинд хараахан тоолоогүй байна.','MOSS has not counted it on the street yet.'],
+ [7.5,'Жижиг төхөөрөмж цонхны дотор талд байна.','A small device sits inside a window.'],
+ [13,'Замаас бусдыг эхлээд харлуулна.','Everything except the road is blacked out first.'],
+ [20,'Машин, автобусыг төхөөрөмж өөрөө тоолно.','The device counts cars and buses by itself.'],
+ [26.2,'Зураг устана. Зөвхөн тоо үлдэнэ.','The picture is dropped. Only numbers stay.'],
+ [32.5,'Цэг бүр зөвхөн тоогоо илгээнэ.','Each point sends only its numbers.'],
+ [36.8,'Хөрш цэгүүдийн тоог хооронд нь тулгана.','Neighbours’ numbers are checked against each other.'],
+ [40.8,'Нэг нь унтарсан ч бусад нь үргэлжилнэ.','If one goes dark, the others carry on.'],
+ [45,'Аль уулзвар түрүүлж гацсан нь харагдана.','Then we see which junction blocked first.'],
+];
+
+/* ---------- scene 1: the square, real streets, model traffic ---------- */
+const D=window.HERO,raw=Uint8Array.from(atob(D.cars),x=>x.charCodeAt(0)),dv=new DataView(raw.buffer),bus=new Set(D.bus);
+let o=0;const FR=D.n.map(n=>{const m=new Map();for(let i=0;i<n;i++,o+=8)m.set(dv.getUint16(o,true),[dv.getInt16(o+2,true)/10,dv.getInt16(o+4,true)/10,raw[o+6]/256*Math.PI*2,raw[o+7]/4]);return m});
+function square(t){
+ const k=ez(t/7.5),s=mix(1.75,2.5,k),mx=mix(20,-60,k),my=mix(-190,-235,k),X=x=>W/2+(x-mx)*s,Y=y=>B/2-(y-my)*s;
+ const line=(a,i,cl)=>{c.beginPath();for(;i<a.length;i+=2)c.lineTo(X(a[i]/10),Y(a[i+1]/10));if(cl)c.closePath()};
+ c.fillStyle=C.sign;c.fillRect(0,0,W,B);c.lineJoin='round';
+ c.fillStyle='#0a4998';c.save();c.translate(4,5);for(const b of D.blds){line(b,1,1);c.fill()}c.restore();
+ c.fillStyle=C.bld;c.strokeStyle=C.edge;c.lineWidth=1;for(const b of D.blds){line(b,1,1);c.fill();c.stroke()}
+ c.fillStyle=c.strokeStyle=C.road;for(const n of D.nodes){line(n,0,1);c.fill()}for(const l of D.lanes){c.lineWidth=(l[0]/10+.5)*s;line(l,1);c.stroke()}
+ const q=2+t*1.7,i=Math.min(FR.length-2,q|0),f=cl(q-i),A=FR[i],N=FR[i+1],z=s*1.3;
+ for(const pass of[0,1])for(const[id,b]of N){if(bus.has(id)!=pass)continue;const a=A.get(id)||b,g=Math.hypot(b[0]-a[0],b[1]-a[1])<60?f:1;
+  let d=b[2]-a[2];d=Math.atan2(Math.sin(d),Math.cos(d));const L=(pass?12:4.6)*z,w=(pass?2.7:2)*z;
+  c.save();c.translate(X(mix(a[0],b[0],g)),Y(mix(a[1],b[1],g)));c.rotate(a[2]+d*g);c.fillStyle=pass?C.yel:mix(a[3],b[3],g)<5?C.red:'#fff';c.beginPath();c.roundRect(-w/2,0,w,L,w*.3);c.fill();c.restore()}
+ c.lineWidth=8;c.strokeStyle=C.sign;c.lineJoin='round';const nm=(q,x,y)=>{c.save();c.translate(X(x),Y(y));c.rotate(-.19);font(800,34);c.textAlign='center';c.strokeText(q,0,0);c.fillStyle='#fff';c.fillText(q,0,0);c.restore()};
+ nm(T('Сүхбаатарын талбай','Sukhbaatar Square'),-20,-105);nm(T('Энхтайваны өргөн чөлөө','Peace Avenue'),20,-282);
+ for(const[n,x,y,a]of[['J13',-146,-258,4.2],['J16',118,-208,4.6]])fade(at(t,a),()=>{const r=46+4*Math.sin(t*4);c.lineWidth=7;c.strokeStyle='#fff';c.beginPath();c.arc(X(x),Y(y),r+22,0,7);c.stroke()});
+}
+
+/* ---------- scenes 2 and 3: the street from a window (simple pinhole camera) ---------- */
+const CAM={x:13.5,y:15.5,p:.36,yaw:-.2,f:1080},cp=Math.cos(CAM.p),sp=Math.sin(CAM.p),cy=Math.cos(CAM.yaw),sy=Math.sin(CAM.yaw);
+const P=(x,y,z)=>{const a=x-CAM.x,X=a*cy-z*sy,Z=a*sy+z*cy,Y=y-CAM.y,d=Math.max(.5,Z*cp-Y*sp),v=Y*cp+Z*sp;return[W/2+X/d*CAM.f,B*.5-v/d*CAM.f]};
+const cube=(x0,x1,y0,y1,z0,z1,top,side,front)=>{ // faces turned to the camera
+ poly([P(x0,y0,z0),P(x1,y0,z0),P(x1,y1,z0),P(x0,y1,z0)],front);
+ const x=CAM.x>x1?x1:CAM.x<x0?x0:null;if(x!==null)poly([P(x,y0,z0),P(x,y0,z1),P(x,y1,z1),P(x,y1,z0)],side);
+ if(CAM.y>y1)poly([P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],top)};
+const RW=10.2,Z0=10,Z1=190,LINE=38;                 // half road width, near and far end, counting line (metres)
+const LANES=[[1.7,9.5],[5.1,8.2],[8.5,6.6],[-1.7,-9],[-5.1,-7.6],[-8.5,-6.8]];
+const rnd=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+const CARS=[];LANES.forEach(([x,v],l)=>{let z=0,i=0;const row=[];while(z<232){const b=Math.abs(x)>8&&i%5===2,L=b?12:4.4;row.push({x,v,z,L,b,w:b?2.6:1.9,h:b?3.1:1.45,id:l*50+i});z+=L+7+rnd(l*31+i)*13;i++}CARS.push(...row.map(r=>({...r,loop:z})))});
+const where=(k,t)=>{const z=((k.z+k.v*t)%k.loop+k.loop)%k.loop;return z-20};                               // back end of the car
+const crossed=(t0,t,b)=>{let n=0;for(const k of CARS){if(k.b!==b)continue;const s=(k.v>0?1:-1),off=LINE+20;const f=u=>Math.floor((k.z+k.v*u-off)/k.loop);n+=Math.abs(f(t)-f(t0))}return n};
+const PEOPLE=Array.from({length:16},(_,i)=>({x:(i%3?-1:1)*(12.6+rnd(i)*2.4),z:16+rnd(i+40)*85,v:(i%2?1:-1)*(1+rnd(i+9)*.5)}));
+const BLD=[];for(let i=0,z=8;z<190;i++){const d=16+rnd(i+70)*14;BLD.push([-40,-17.5,13+rnd(i+80)*18,z,z+d,i]);z+=d+3}for(let i=0,z=46;z<190;i++){const d=15+rnd(i+90)*12;BLD.push([18.5,40,11+rnd(i+95)*15,z,z+d,i+40]);z+=d+4}
+function street(t,dark,flat){                           // dark: 0..1 blackout of everything but the road; flat: hide solid cars
+ const sky=c.createLinearGradient(0,0,0,B*.45);sky.addColorStop(0,'#1a67c6');sky.addColorStop(1,'#6fa9ec');c.fillStyle=sky;c.fillRect(0,0,W,B);
+ poly([P(-60,0,Z0),P(60,0,Z0),P(160,0,400),P(-160,0,400)],'#1b61b8');
+ poly([P(-17.5,0,4),P(-RW,0,4),P(-RW,0,Z1*2),P(-17.5,0,Z1*2)],'#8fb9ea');poly([P(RW,0,4),P(18.5,0,4),P(18.5,0,Z1*2),P(RW,0,Z1*2)],'#8fb9ea');
+ for(const b of[...BLD].sort((a,b)=>b[3]-a[3])){const[x0,x1,h,z0,z1,n]=b;cube(x0,x1,0,h,z0,z1,'#4a8ade','#2a72cf','#1f5fb4');
+  const x=n<40?x1:x0;for(let fl=2;fl<h-2;fl+=3.4)for(let w=z0+1.5;w<z1-2;w+=3.4){const lit=rnd(n*91+fl*7+w)>.55;poly([P(x,fl,w),P(x,fl,w+1.7),P(x,fl+1.8,w+1.7),P(x,fl+1.8,w)],lit?'#ffe9a3':'#164f9c')}
+  for(let fl=2;fl<h-2;fl+=3.4)for(let w=x0+2;w<x1-2;w+=3.4){const lit=rnd(n*57+fl*5+w)>.6;poly([P(w,fl,z0),P(w+1.7,fl,z0),P(w+1.7,fl+1.8,z0),P(w,fl+1.8,z0)],lit?'#ffe9a3':'#164f9c')}}
+ for(const p of[...PEOPLE].sort((a,b)=>b.z-a.z)){const z=p.z+p.v*(t-14),[a,b]=P(p.x,0,z),[,d]=P(p.x,1.7,z),h=b-d;c.fillStyle='#0b3a7c';c.beginPath();c.roundRect(a-h*.17,d+h*.28,h*.34,h*.72,h*.15);c.fill();c.beginPath();c.arc(a,d+h*.14,h*.14,0,7);c.fill()}
+ const hole=()=>{[P(-RW,0,4),P(-RW,0,Z1*3),P(RW,0,Z1*3),P(RW,0,4)].forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()};
+ if(dark>0){ // the blackout grows from both edges towards the kerbs
+  c.save();c.globalAlpha=dark;c.fillStyle='#02060d';c.beginPath();c.rect(0,0,W,B);hole();c.fill('evenodd');c.restore()}
+ c.save();c.beginPath();hole();c.fillStyle=C.road;c.fill();c.restore();
+ for(const x of[-6.8,-3.4,3.4,6.8])for(let z=6;z<Z1;z+=9)poly([P(x-.08,0,z),P(x+.08,0,z),P(x+.08,0,z+3.5),P(x-.08,0,z+3.5)],'#7da6db');
+ for(const x of[-.22,.22])poly([P(x-.09,0,4),P(x+.09,0,4),P(x+.09,0,Z1),P(x-.09,0,Z1)],C.yel);
+ if(!flat)for(const k of vis(t)){const x0=k.x-k.w/2,x1=k.x+k.w/2,z=k.at;
+  if(k.b){cube(x0,x1,.3,k.h,z,z+k.L,'#ffe07a',C.yel,'#e5b521');const x=CAM.x>x1?x1:x0;for(let w=z+.8;w<z+k.L-1.2;w+=1.9)poly([P(x,1.6,w),P(x,1.6,w+1.4),P(x,2.6,w+1.4),P(x,2.6,w)],'#0a3f86')}
+  else{cube(x0,x1,.25,.85,z,z+k.L,'#f5f9ff','#cfe0f5','#b3cbe8');cube(x0+.15,x1-.15,.85,k.h,z+1,z+3.4,'#ffffff','#2b5c9e','#234f8d')}
+  if(k.v>0)for(const x of[x0+.2,x1-.45])poly([P(x,.5,z),P(x+.25,.5,z),P(x+.25,.75,z),P(x,.75,z)],C.red)}
+}
+const vis=t=>CARS.map(k=>({...k,at:where(k,t)})).filter(k=>k.at>13&&k.at<Z1-20).sort((a,b)=>b.at-a.at);
+const hull=k=>{let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const x of[k.x-k.w/2,k.x+k.w/2])for(const y of[0,k.h])for(const z of[k.at,k.at+k.L]){const q=P(x,y,z);a=Math.min(a,q[0]);d=Math.max(d,q[0]);b=Math.min(b,q[1]);e=Math.max(e,q[1])}return[a,b,d-a,e-b]};
+function windowFrame(k){                                // k: 0 = we stand in the room, 1 = we look through the device
+ const w=mix(150,0,k);c.save();c.translate(W/2,B/2);c.scale(mix(1,1.5,k),mix(1,1.5,k));c.translate(-W/2,-B/2);
+ c.fillStyle='#e8f0fb';c.beginPath();c.rect(-600,-600,W+1200,B+1200);c.rect(150,70,W-300,B-230);c.fill('evenodd');
+ c.fillStyle='#c5d6ec';c.fillRect(150,B-160,W-300,18);c.fillRect(138,58,W-276,12);c.fillRect(138,58,12,B-218);c.fillRect(W-150,58,12,B-218);
+ c.fillStyle='#e8f0fb';c.fillRect(W/2+330,70,34,B-230);c.fillStyle='#c5d6ec';c.fillRect(W/2+364,70,6,B-230);
+ box(W/2-120,B-306,240,150,20,'#0c1b33');box(W/2-104,B-290,208,118,12,'#16305a');c.fillStyle=C.green;c.beginPath();c.arc(W/2+78,B-268,7,0,7);c.fill();
+ font(800,30);c.textAlign='center';c.fillStyle='#fff';c.fillText('MOSS',W/2,B-220);c.fillStyle='#0c1b33';c.fillRect(W/2-34,B-158,68,16);
+ c.restore();
+}
+function lens(a){fade(a,()=>{c.strokeStyle='#fff';c.lineWidth=6;const m=46,l=70;for(const[x,y,u,v]of[[m,m,1,1],[W-m,m,-1,1],[m,B-m,1,-1],[W-m,B-m,-1,-1]]){c.beginPath();c.moveTo(x+l*u,y);c.lineTo(x,y);c.lineTo(x,y+l*v);c.stroke()}})}
+function scene2(t){
+ const k=ez((t-10.6)/2.2),dark=ez((t-13.4)/1.8);
+ c.save();const z=mix(1.05,1,k);c.translate(W/2,B/2);c.scale(z,z);c.translate(-W/2,-B/2);street(t,dark,false);c.restore();
+ if(k<1)fade(1-ez((t-12.2)/.6),()=>windowFrame(k));lens(at(t,12.4));
+ fade(at(t,15.4),()=>{for(const[s,x,y]of[[T('цонх, хаалга','windows, doors'),470,250],[T('явган хүн','people walking'),1330,560]]){font(600,34);const w=c.measureText(s).width;box(x-w/2-24,y-40,w+48,60,8,'#0c1b33');text(s,x,y+2,600,34,C.dim,'center')}});
+}
+function scene3(t){
+ const gone=ez((t-26.2)/1.5),still=ez((t-27.6)/1),card=ez((t-28)/1.1);
+ fade(1-gone*.999,()=>street(t,1,false));
+ if(gone>0){c.save();c.globalAlpha=gone;c.fillStyle=C.deep;c.fillRect(0,0,W,B);c.restore()}
+ fade(1-still,()=>{
+  const a=P(-RW,0,LINE),b=P(RW,0,LINE);c.strokeStyle='#fff';c.lineWidth=7;c.setLineDash([22,14]);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);
+  fade(at(t,20.6),()=>{for(const k of vis(t)){if(k.at>95)continue;const[x,y,w,h]=hull(k);c.strokeStyle=k.b?C.yel:'#fff';c.lineWidth=5;c.beginPath();c.roundRect(x-5,y-5,w+10,h+10,8);c.stroke()}});
+ });
+ fade(1-card,()=>lens(1));
+ // the count: live while we watch, then the whole 15 minutes
+ const live=[crossed(20.6,Math.min(t,26.2),false),crossed(20.6,Math.min(t,26.2),true)],r=ez((t-28.4)/2.6),n=[Math.round(mix(live[0],312,r)),Math.round(mix(live[1],18,r))];
+ const w=mix(430,1180,card),h=mix(270,470,card),x=mix(W-w-90,(W-w)/2,card),y=mix(80,(B-h)/2,card),z=mix(1,1.75,card);
+ fade(at(t,20.4),()=>{box(x,y,w,h,14,card>.5?'#fff':'#fffffff2');const ink='#0c1b33',L=x+36*z;
+  text(T('Жишээ, J13','Example, J13'),L,y+54*z,800,30*z,ink);text(card>.5?T('15 минут','15 minutes'):T('тоолж байна','counting'),x+w-36*z,y+54*z,600,26*z,'#44546d','right');
+  c.fillStyle='#c9d5e8';c.fillRect(L,y+76*z,w-72*z,2);
+  const row=(s,v,yy,col)=>{box(L,yy-24*z,30*z,18*z,4*z,col);text(s,L+46*z,yy-6*z,600,32*z,ink);text(String(v),x+w-36*z,yy,800,54*z,ink,'right')};
+  row(T('Машин','Cars'),n[0],y+142*z,'#0b55b3');row(T('Автобус','Buses'),n[1],y+218*z,C.yel)});
+}
+
+/* ---------- scenes 4 and 5: Peace Avenue, five example points ---------- */
+const MS=.43,mX=x=>W/2+(x-118)*MS,mY=y=>B/2-30-(y+330)*MS;
+const PT=[['J05',-1507,-361,-1],['J13',-108,-202,1],['J16',157,-159,-1],['J01',1744,23,-1],[T('5 дахь цэг','5th point'),-350,-1196,1]].map(([n,x,y,s])=>({n,x:mX(x)+(n==='J13'?-14:n==='J16'?14:0),y:mY(y),s}));
+let base;const map=()=>{if(!base){base=document.createElement('canvas');base.width=W;base.height=B;const g=base.getContext('2d');g.fillStyle=C.sign;g.fillRect(0,0,W,B);g.lineJoin=g.lineCap='round';
+  for(const[col,add]of[['#0a4998',5],[C.road,0]])for(const r of ROADS){g.strokeStyle=col;g.lineWidth=[13,12,9,6][r[0]]+add;g.beginPath();for(let i=2;i<r.length;i+=2)g.lineTo(mX(r[i]),mY(r[i+1]));g.stroke()}}
+ c.drawImage(base,0,0)};
+const HUB=[W/2+330,150];
+const node=(p,a,col='#fff',ring=0)=>fade(a,()=>{if(ring){c.strokeStyle=col;c.lineWidth=5;c.globalAlpha*=1-ring;c.beginPath();c.arc(p.x,p.y,26+ring*46,0,7);c.stroke();c.globalAlpha=cl(a)}
+ c.fillStyle=C.ink;c.beginPath();c.arc(p.x,p.y,30,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,21,0,7);c.fill()});
+const tag=(p,s,col='#fff',ink='#0c1b33',dy=0)=>{font(800,32);const w=c.measureText(s).width+36,y=p.y+(p.s>0?48:-104)+dy;const five=p===PT[4],x=five?p.x-w-46:p.x+(p.n==='J13'?-w+30:p.n==='J16'?-30:-w/2),v=five?p.y-28:y;box(x,v,w,56,8,col);text(s,x+w/2,v+40,800,32,ink,'center')};
+const curve=(p,k)=>{const mx=(p.x+HUB[0])/2,my=Math.min(p.y,HUB[1])-10+Math.abs(p.x-HUB[0])*.02,u=1-k;return[u*u*p.x+2*u*k*mx+k*k*HUB[0],u*u*p.y+2*u*k*my+k*k*HUB[1]]};
+function scene4(t){
+ map();const off=at(t,41,.5);
+ fade(at(t,34),()=>{PT.forEach((p,i)=>{c.strokeStyle=i===3?`rgba(169,200,242,${1-off*.75})`:C.dim;c.lineWidth=4;c.setLineDash([4,12]);c.lineCap='round';c.beginPath();for(let k=0;k<=1.001;k+=.05)c.lineTo(...curve(p,k));c.stroke();c.setLineDash([])})});
+ PT.forEach((p,i)=>{const a=at(t,33+i*.25,.4),dead=i===3?off:0;node(p,a,dead>.5?'#7f93b3':'#fff',dead?0:((t*.8+i*.2)%1)*(t>34?1:0));fade(a,()=>tag(p,dead>.5?p.n+T(', унтарсан',', offline'):p.n,dead>.5?'#c3cfdf':'#fff'))});
+ const val=[41,38,40,27,22];
+ if(t>34.4)for(let i=0;i<5;i++)for(let j=0;j<8;j++){const s=34.4+i*.22+j*1.5,k=(t-s)/1.4;if(k<=0||k>=1||s>43.6||(i===3&&s>40.2))continue;const[x,y]=curve(PT[i],ez(k));fade(Math.min(1,k*6,(1-k)*6),()=>{box(x-34,y-24,68,48,8,C.yel);text(String(val[i]+(j*3+i)%5),x,y+12,800,32,'#0c1b33','center')})}
+ fade(at(t,33.8),()=>{box(HUB[0]-130,HUB[1]-52,260,104,12,'#fff');text('MOSS',HUB[0],HUB[1]+17,800,50,C.deep,'center')});
+ fade(Math.min(at(t,37),1-at(t,40.6,.4)),()=>{const y=B-154,x=W-90-800;c.strokeStyle=C.green;c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(PT[1].x+34,PT[1].y-4);c.lineTo(PT[2].x-34,PT[2].y+4);c.stroke();box(x,y,800,104,12,'#fff');text(T('J16-аас гарсан 40','40 left J16'),x+34,y+66,800,34,'#0c1b33');c.strokeStyle='#0b7a45';c.lineWidth=9;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(x+378,y+54);c.lineTo(x+394,y+70);c.lineTo(x+424,y+34);c.stroke();text(T('J13-д ирсэн 38','38 reached J13'),x+766,y+66,800,34,'#0c1b33','right')});
+}
+function scene5(t){
+ map();const u=cl((t-45.8)/5),min=Math.round(u*60),hit=[34,20,8,48,99],hh=17+Math.floor(min/60),mm=String(min%60).padStart(2,'0');
+ PT.forEach((p,i)=>{const on=min>=hit[i],since=on?(u*60-hit[i])/12:0;
+  if(on){fade(.55,()=>{c.strokeStyle=C.red;c.lineWidth=16;c.lineCap='round';const l=cl(since/2)*150+20;for(const d of i===4?[]:[-1,1]){c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+d*l,p.y-d*l*.1);c.stroke()}})}
+  node(p,1,on?C.red:'#fff',on&&since<1?since:0);tag(p,on?`${p.n}, 17:${String(hit[i]).padStart(2,'0')}`:p.n,on?C.red:'#fff',on?'#2a0400':'#0c1b33')});
+ box(70,60,330,130,12,'#fff');text(`${hh}:${mm}`,235,157,800,92,'#0c1b33','center');
+ fade(at(t,50.9),()=>{const s=T('Энэ жишээнд J16 түрүүлж гацсан','In this example, J16 blocked first');font(800,40);const w=c.measureText(s).width+72;box(W-90-w,B-150,w,96,12,C.yel);text(s,W-90-w/2,B-88,800,40,'#0c1b33','center')});
+}
+function scene6(t){
+ c.fillStyle=C.sign;c.fillRect(0,0,W,H);
+ fade(at(t,52.7),()=>text(T('Зөвхөн тоо.','Numbers only.'),150,360,800,128));
+ fade(at(t,53.5),()=>text(T('Хэзээ ч бичлэг биш.','Never video.'),150,510,800,128,C.yel));
+ fade(at(t,55),()=>{text(T('Гудамж руу харсан төхөөрөмжийг хуулийн асуудал','No device will face a street until'),150,660,600,46);text(T('тодорхой болсны дараа л тавина.','the legal question is settled.'),150,722,600,46)});
+ fade(at(t,56.4),()=>{const s='badrallll.github.io/moss';font(800,48);const w=c.measureText(s).width+80;box(150,812,w,104,12,'#fff');text(s,190,881,800,48,C.deep);text(T('Нээлттэй эхийн төсөл, хэн ч оролцож болно','Open source, anyone can take part'),150+w+40,880,600,40)});
+}
+
+/* ---------- one frame ---------- */
+function draw(t){
+ t=cl(t,0,LEN-.001);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.setLineDash([]);c.lineCap='butt';
+ const s=CUT.findIndex((a,i)=>t>=a&&t<CUT[i+1]);
+ c.save();if(s<5){c.beginPath();c.rect(0,0,W,B);c.clip()}[square,scene2,scene3,scene4,scene5,scene6][s](t);c.restore();
+ if(s<5){c.fillStyle=C.ink;c.fillRect(0,B,W,H-B);const i=CAP.findLastIndex(q=>t>=q[0]),q=CAP[i];fade(at(t,q[0]+(i?.05:.3),.35),()=>text(EN?q[2]:q[1],90,B+94,800,58))}
+ const note=T('Төлөвлөсөн систем, жишээ тоо','Planned system, example numbers');
+ text(note,s<5?90:150,s<5?B+158:H-56,600,30,C.dim);
+ text(T('Газрын зураг © OpenStreetMap','Map © OpenStreetMap'),W-90,s<5?B+158:H-56,400,26,C.dim,'right');
+ for(const a of CUT.slice(1,-1)){const d=Math.abs(t-a);if(d<.2){c.fillStyle=`rgba(4,26,58,${1-d/.2})`;c.fillRect(0,0,W,s<5&&t<a+.2&&a<52?B:H)}}
+ if(t>59.4){c.fillStyle=`rgba(4,26,58,${cl((t-59.4)/.55)})`;c.fillRect(0,0,W,H)}
+}
+window.film={length:LEN*FPS,fps:FPS,seg:CUT,frame:i=>{draw(i/FPS);return cv.toDataURL('image/jpeg',.95).split(',')[1]}};
+Promise.all([400,600,800].map(w=>document.fonts.load(`${w} 40px Overpass`,'ТүгжрэлӨөҮүABC123’©'))).catch(()=>{}).then(()=>{
+ window.ready=true;if(Q.has('capture'))return;const s=performance.now()-(+Q.get('t')||0)*1000;(function go(n){draw((n-s)/1000%LEN);requestAnimationFrame(go)})(performance.now())});
+</script>
+</body>
+</html>

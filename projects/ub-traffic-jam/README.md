@@ -104,6 +104,7 @@ How each stage is done, and when it is good enough: [ENGINEERING-PLAN.md](ENGINE
 
 - **[See every simulation in your browser](https://badrallll.github.io/moss/sim/)**: the 3D models, the answers and how far to trust each one
 - [Traffic counter plan](counter/): how volunteers can count, starting by hand
+- [A safer counter network](counter/network.md): only numbers leave the device, with a 1-minute video
 - [Full report: the main problem and our focus](reports/UB%20traffic%20main%20problem%20and%20focus.md) (2026-12-23), with its [research notes](research_notes/UB%20traffic%20main%20problem%20and%20focus/)
 - [Solution map](SOLUTION-MAP.md): everything the city could do, not only junctions
 - [Data and its sources](data/README.md) · [scripts](scripts/) · [history of UB traffic](01-understand/history.md)
