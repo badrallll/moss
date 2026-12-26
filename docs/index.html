@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="mn" data-l="mn">
+<head>
+<meta charset="utf-8">
+<title>MOSS замын түгжрэл</title>
+<meta name="claude:search" content="Landing page for the open-source MOSS traffic project in Ulaanbaatar. A moving bird's-eye map of Sukhbaatar Square on road-sign blue leads into key facts, project status and ways to help. Mongolian with an English switch; also a hero page or project home page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Улаанбаатарын түгжрэлийн жинхэнэ шалтгааныг өгөгдлөөр олох нээлттэй эхийн төсөл.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1524);--ink:light-dark(#0c1b33,#eef4ff);--soft:light-dark(#44546d,#aebdd6);--line:light-dark(#c9d5e8,#2a3a55);--blue:light-dark(#0b55b3,#7db4ff);--red:light-dark(#d3261b,#ff7a70);--sign:#0b55b3;--side:max(5vw,16px,calc((100vw - 1240px)/2))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::before{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Overpass,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+html[data-l=mn] [lang=en],html[data-l=en] [lang=mn]{display:none}
+.band{padding:clamp(40px,5vw,76px) var(--side)}.in{max-width:1240px;margin:auto}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px);max-width:22ch}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+
+.hero{position:relative;background:var(--sign);color:#fff;display:flex;flex-direction:column;min-height:min(780px,94vh);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b55b3 34%,#0b55b3d9 43%,#0b55b300 54%)}
+.hero>*:not(canvas){position:relative;z-index:2}
+nav{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;padding:16px var(--side)}
+nav b{font-size:24px;font-weight:800;margin-right:auto}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:4px}
+nav button,#pause{font:600 16px Overpass,Arial,sans-serif;color:#fff;background:#083f88;border:2px solid #fff;border-radius:8px;min-height:44px;padding:4px 14px;cursor:pointer}
+.say{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:24px var(--side) 40px}
+.say>*{max-width:530px}.say p{font-size:19px}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.go a{display:inline-flex;align-items:center;min-height:52px;padding:8px 22px;border-radius:8px;border:2px solid #fff;font-weight:600;text-decoration:none}
+.go a:first-child{background:#fff;color:#083f88}.go a:last-child{background:#083f88}
+.key{display:flex;align-items:center;gap:16px;background:#083f88;padding:10px var(--side);font-size:15px;line-height:1.4}
+.key p{flex:1}.key i{font-style:normal;font-weight:600;white-space:nowrap}.key i::before{content:"";display:inline-block;width:14px;height:8px;border-radius:2px;background:var(--c);margin-right:6px}
+
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:40px}
+.facts strong{display:block;font-size:clamp(40px,4.6vw,60px);font-weight:800;line-height:1;color:var(--blue);margin-bottom:12px;white-space:nowrap}
+.facts small,.note{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+
+.now{background:light-dark(#e4edfa,#101f36)}
+ol{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+li{border-top:8px solid var(--blue);padding:26px 28px 0 0;position:relative}
+li::before{content:"";position:absolute;top:-19px;left:0;width:30px;height:30px;border-radius:50%;background:var(--bg);border:8px solid var(--blue)}
+h3{font-size:22px;font-weight:800;margin-bottom:6px}li em{display:block;font-style:normal;font-weight:600;color:var(--red);margin-top:8px}
+.next{margin-top:44px;max-width:68ch}
+
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}.who>div{border-top:2px solid var(--blue);padding-top:16px}
+.help a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:6px 28px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.help a:first-child{border-top:1px solid var(--line)}#tasks{margin-top:32px}
+.help a b{font-size:21px;font-weight:800}.help a:hover b{text-decoration:underline;text-underline-offset:4px}.help a u{text-decoration:none;color:var(--blue);font-weight:600}
+footer{background:var(--sign);color:#fff}footer .in{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}footer p{max-width:62ch;font-size:15px}
+
+@media(max-width:860px){
+ .hero{min-height:0}.hero::before{display:none}
+ .hero canvas{position:relative;inset:auto;height:330px;order:3;display:block}.key{order:4}
+ .say{padding-bottom:28px}.say>*{max-width:600px}.say p{font-size:18px}
+ .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px}
+ ol,.who{grid-template-columns:minmax(0,1fr)}li{border-top:0;border-left:8px solid var(--blue);padding:0 0 30px 28px}li::before{top:0;left:-19px}
+ .help a{grid-template-columns:minmax(0,1fr) auto}.help a span{grid-row:2;grid-column:1/-1}
+}
+@media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav .x{display:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <canvas id="map" role="img" aria-label="Сүхбаатарын талбай орчмын замын хөдөлгөөний загвар / Model of traffic around Sukhbaatar Square"></canvas>
+ <nav>
+  <b>MOSS</b>
+  <a class="x" href="#facts"><span lang="mn">Асуудал</span><span lang="en">The problem</span></a>
+  <a class="x" href="#help"><span lang="mn">Оролцох</span><span lang="en">Take part</span></a>
+  <a href="https://github.com/badrallll/moss">GitHub</a>
+  <button id="lang" type="button"><span lang="mn">English</span><span lang="en">Монгол</span></button>
+ </nav>
+ <div class="say">
+  <h1><span lang="mn">Улаанбаатарын түгжрэл хаанаас эхэлдэг вэ?</span><span lang="en">Where do Ulaanbaatar’s traffic jams start?</span></h1>
+  <p><span lang="mn">MOSS бол түгжрэлийн жинхэнэ шалтгааныг өгөгдлөөр олох нээлттэй эхийн төсөл. Судалгаа, код, тоо баримт нь нээлттэй тул хэн ч шалгаж, засаж, нэмж болно.</span><span lang="en">MOSS is an open-source project that uses data to find the real causes. The research, code and figures are open, so anyone can check, correct or add to them.</span></p>
+  <div class="go">
+   <a href="#help"><span lang="mn">Хэрхэн туслах вэ</span><span lang="en">How to help</span></a>
+   <a href="https://github.com/badrallll/moss/tree/main/projects/ub-traffic-jam"><span lang="mn">Судалгааг үзэх</span><span lang="en">See the research</span></a>
+  </div>
+ </div>
+ <div class="key">
+  <p><i style="--c:#ff4a3d"><span lang="mn">зогссон</span><span lang="en">stopped</span></i> &ensp;<i style="--c:#fff"><span lang="mn">явж байгаа</span><span lang="en">moving</span></i> &ensp;<i style="--c:#ffd23f"><span lang="mn">автобус</span><span lang="en">bus</span></i> &ensp;<span lang="mn">Компьютерын загвар: машины тоо нь таамаг, шууд дүрс биш.</span><span lang="en">Computer model with assumed traffic, not a live view.</span></p>
+  <button id="pause" type="button"><span lang="mn">Зогсоох</span><span lang="en">Pause</span></button>
+ </div>
+</header>
+
+<main>
+<section class="band" id="facts"><div class="in">
+ <h2><span lang="mn">Олон аялал нэг жижиг төв рүү зэрэг явдаг</span><span lang="en">Too many trips head for one small centre at once</span></h2>
+ <div class="facts">
+  <div><strong>828,000</strong><span lang="mn">аялал өдөрт Их тойруу дотор дуусдаг. Энэ нь хотын бүх аяллын 29%.</span><span lang="en">trips a day end inside the inner ring road. That is 29% of all trips in the city.</span><small><a href="https://legalinfo.mn/storage/uploads/process/202311/file_1698831459403624_160820225138612.pdf"><span lang="mn">Хотын судалгаа, 2022</span><span lang="en">City survey, 2022</span></a></small></div>
+  <div><strong>46%</strong><span lang="mn">нь автобус 25 минут ба түүнээс удаан хугацаанд нэг ирдэг гэж хариулсан.</span><span lang="en">of bus users say their bus comes only every 25 minutes or more.</span><small><a href="https://documents1.worldbank.org/curated/en/099121824023181266/pdf/P1781721b1f8fb07f1ad8c1f9ac976fabf2.pdf"><span lang="mn">Дэлхийн банк, 1,134 хүн, 2023</span><span lang="en">World Bank, 1,134 people, 2023</span></a></small></div>
+  <div><strong>47%</strong><span lang="mn">автобусаар зорчигчдын ердийн аялал нэг цаг ба түүнээс удаан үргэлжилдэг.</span><span lang="en">of bus users ride for an hour or more on a typical trip.</span><small><a href="https://documents1.worldbank.org/curated/en/099121824023181266/pdf/P1781721b1f8fb07f1ad8c1f9ac976fabf2.pdf"><span lang="mn">Дэлхийн банк, 2024</span><span lang="en">World Bank, 2024</span></a></small></div>
+  <div><strong>68%</strong><span lang="mn">нь автобус үргэлж дүүрэн байдаг гэж гомдоллодог.</span><span lang="en">of riders complain that the bus is always full.</span><small><a href="https://openjicareport.jica.go.jp/pdf/12367587.pdf"><span lang="mn">JICA, 2022</span><span lang="en">JICA, 2022</span></a></small></div>
+ </div>
+</div></section>
+
+<section class="band now"><div class="in">
+ <h2><span lang="mn">Одоогоор гудамжинд хэмжилт хийгээгүй байна</span><span lang="en">Nothing has been measured on the street yet</span></h2>
+ <ol>
+  <li><h3><span lang="mn">Асуудлыг ойлгох</span><span lang="en">Understand the problem</span></h3><span lang="mn">Тайлан, судалгаа, мэдээг цуглуулж уншсан.</span><span lang="en">Reports, studies and news collected and read.</span><em><span lang="mn">Дутуу: гудамжны бодит тоо</span><span lang="en">Missing: real street data</span></em></li>
+  <li><h3><span lang="mn">Газар бүрийг судлах</span><span lang="en">Study each place</span></h3><span lang="mn">19 цэгийн 16-г хиймэл дагуулын зургаар үзсэн.</span><span lang="en">16 of 19 places checked on satellite images.</span><em><span lang="mn">Дутуу: газар дээрх ажиглалт</span><span lang="en">Missing: visits on the ground</span></em></li>
+  <li><h3><span lang="mn">Шийдлийг турших</span><span lang="en">Test solutions</span></h3><span lang="mn">Компьютерын загвар дээр хувилбаруудыг харьцуулж байна.</span><span lang="en">Options are being compared in a computer model.</span><em><span lang="mn">Дутуу: бодит тоогоор тохируулах</span><span lang="en">Missing: a check against real counts</span></em></li>
+ </ol>
+ <p class="next"><span lang="mn">Дараагийн алхам бол бодит тоолол. Сайн дурынхны төхөөрөмж машин, автобусыг тоолж, бичлэг биш зөвхөн тоо илгээдэг сүлжээг төлөвлөж байна. Хуулийн шаардлагыг тодруулсны дараа эхэлнэ.</span><span lang="en">Real counts come next. We are planning a network of volunteer devices that count cars and buses and send only numbers, never video. It starts once the legal requirements are clear.</span></p>
+</div></section>
+
+<section class="band help" id="help"><div class="in">
+ <h2><span lang="mn">Инженер биш ч тусалж чадна</span><span lang="en">You can help without being an engineer</span></h2>
+ <div id="tasks"></div>
+ <p class="note"><span lang="mn">Хариу бичихэд үнэгүй GitHub бүртгэл хэрэгтэй. Зургийг аюулгүй газраас ав, жолоо барьж байхдаа бүү ав.</span><span lang="en">You need a free GitHub account to reply. Take photos from a safe place, never while driving.</span></p>
+</div></section>
+
+<section class="band now" id="people"><div class="in">
+ <h2><span lang="mn">Хувь нэмэр оруулсан хүмүүс</span><span lang="en">Contributors</span></h2>
+ <div class="who">
+  <div><h3>Badral</h3><span lang="mn">Төслийг эхлүүлсэн. Судалгаа, загвар, код.</span><span lang="en">Started the project. Research, model and code.</span></div>
+  <div><h3><span lang="mn">Энхтайван, ARSH</span><span lang="en">Enkhtaivan, ARSH</span></h3><span lang="mn">Санаа: машин тоолох камерын систем.</span><span lang="en">Idea: a camera system for counting traffic.</span></div>
+  <div><h3>Sukh-Ochir</h3><span lang="mn">Санаа: загварыг вэб дээр хэн ч үзэх боломж.</span><span lang="en">Idea: let anyone watch the model on the web.</span> <a href="https://github.com/badrallll/moss/issues/5">#5</a></div>
+ </div>
+ <p class="next"><a href="https://github.com/badrallll/moss/blob/main/CONTRIBUTORS.md"><span lang="mn">Бүх жагсаалт, нэрээ нэмүүлэх заавар</span><span lang="en">Full list, and how to be added</span></a></p>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+ <p><b>MOSS, Mongolian Open Source Services.</b> <span lang="mn">Код: MIT. Өгөгдөл, бичвэр: CC BY 4.0, эх сурвалж өөрөөр заагаагүй бол.</span><span lang="en">Code: MIT. Data and text: CC BY 4.0, unless a source says otherwise.</span></p>
+ <p><span lang="mn">Газрын зураг:</span><span lang="en">Map:</span> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. <span lang="mn">Загвар:</span><span lang="en">Model:</span> <a href="https://eclipse.dev/sumo/">Eclipse SUMO</a>.</p>
+</div></footer>
+
+<script src="hero-data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement,I='https://github.com/badrallll/moss/issues/';
+const two=(m,e)=>`<span lang="mn">${m}</span><span lang="en">${e}</span>`;
+$('tasks').innerHTML=[
+ [I+2,'Замын хугацаагаа бичих','Time your commute','Энхтайваны өргөн чөлөөгөөр хэдэн минут явснаа үлдээгээрэй.','Tell us how many minutes Peace Avenue took you.'],
+ [I+1,'Уулзварын зураг илгээх','Send a junction photo','Шар тор байгаа эсэх, оргил цагт чөлөөтэй байдаг эсэхийг харуулна.','Show if there is a yellow box, and if drivers keep it clear.'],
+ [I+3,'Буруу байршлыг засах','Fix a wrong location','Таван цэгийн байршил буруу эсвэл дутуу байгаа.','Five places on our map are wrong or missing.'],
+ [I+4,'Дараагийн уулзварыг сонгох','Choose the next junction','Аль уулзварыг, яагаад судлах ёстойг санал болгоорой.','Say which one we should study next, and why.'],
+ ['https://github.com/badrallll/moss/blob/main/CONTRIBUTING.md','Код, өгөгдөл нэмэх','Add code or data','Хувь нэмэр оруулах зааврыг уншаад эхлээрэй.','Start with the contributing guide.']
+].map(([h,m,e,dm,de])=>`<a href="${h}"><b>${two(m,e)}</b><span>${two(dm,de)}</span><u>${two('Нээх','Open')}</u></a>`).join('');
+
+const setL=l=>{root.dataset.l=root.lang=l;try{localStorage.mossLang=l}catch{}};
+try{if(localStorage.mossLang==='en')setL('en')}catch{}
+
+const D=window.HERO,cv=$('map'),c=cv.getContext('2d'),raw=Uint8Array.from(atob(D.cars),x=>x.charCodeAt(0)),dv=new DataView(raw.buffer),bus=new Set(D.bus);
+let o=0;const F=D.n.map(n=>{const m=new Map();for(let i=0;i<n;i++,o+=8)m.set(dv.getUint16(o,true),[dv.getInt16(o+2,true)/10,dv.getInt16(o+4,true)/10,raw[o+6]/256*Math.PI*2,raw[o+7]/4]);return m});
+let W,H,s,ox,oy,base,t=6,last=0,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,seen=true;
+const X=x=>ox+x*s,Y=y=>oy-y*s;
+const path=(g,a,k,close)=>{g.beginPath();for(let i=k;i<a.length;i+=2)g.lineTo(X(a[i]/10),Y(a[i+1]/10));if(close)g.closePath()};
+
+const still=()=>{                                   // streets, buildings and names: drawn once per size and language
+ base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;
+ const g=base.getContext('2d'),r=cv.width/W;g.scale(r,r);g.fillStyle='#0b55b3';g.fillRect(0,0,W,H);g.lineJoin='round';
+ g.save();g.translate(3,4);g.fillStyle='#0a4998';for(const b of D.blds){path(g,b,1,1);g.fill()}g.restore();
+ g.fillStyle='#2a72cf';g.strokeStyle='#5b98e6';g.lineWidth=.8;for(const b of D.blds){path(g,b,1,1);g.fill();g.stroke()}
+ g.strokeStyle=g.fillStyle='#06306b';g.lineCap='butt';
+ for(const n of D.nodes){path(g,n,0,1);g.fill()}
+ for(const l of D.lanes){g.lineWidth=(l[0]/10+.5)*s;path(g,l,1);g.stroke()}
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#0b55b3';
+ const en=root.dataset.l==='en',name=(q,x,y,a,z)=>{g.save();g.translate(X(x),Y(y));g.rotate(a);g.font=`800 ${z}px Overpass,Arial,sans-serif`;g.strokeText(q,0,0);g.fillText(q,0,0);g.restore()};
+ const z=W<600?14:18;
+ name(en?'Sukhbaatar Square':'Сүхбаатарын талбай',-20,-95,-.19,z);
+ name(en?'Peace Avenue':'Энхтайваны өргөн чөлөө',4,-274,-.19,z);
+};
+const draw=()=>{
+ c.setTransform(1,0,0,1,0,0);c.drawImage(base,0,0);const r=cv.width/W;c.scale(r,r);
+ const n=F.length-1,i=Math.min(n-1,t|0),f=Math.min(1,t-i),A=F[i],B=F[i+1],z=s*1.5;
+ c.globalAlpha=Math.min(1,t/1.2,(n-t)/1.2+.02);
+ for(const pass of[0,1])for(const[id,b]of B){
+  if(bus.has(id)!=pass)continue;const a=A.get(id)||b;
+  const near=Math.hypot(b[0]-a[0],b[1]-a[1])<60,k=near?f:1,x=X(a[0]+(b[0]-a[0])*k),y=Y(a[1]+(b[1]-a[1])*k);
+  let d=b[2]-a[2];d=Math.atan2(Math.sin(d),Math.cos(d));
+  const L=(pass?12:4.6)*z,w=(pass?2.7:2)*z;
+  c.save();c.translate(x,y);c.rotate(a[2]+d*k);
+  c.fillStyle=pass?'#ffd23f':a[3]+(b[3]-a[3])*k<5?'#ff4a3d':'#fff';
+  c.beginPath();c.roundRect(-w/2,0,w,L,w*.3);c.fill();
+  if(pass&&b[3]<5){c.fillStyle='#ff4a3d';c.fillRect(-w/2,L-w*.6,w,w*.6)}
+  c.restore();
+ }
+ c.globalAlpha=1;
+};
+const size=()=>{
+ W=cv.clientWidth;H=cv.clientHeight;const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;
+ const wide=W>860;s=wide?Math.max(1.45,W/900,H/560):Math.max(W/480,H/420);
+ ox=W*(wide?.755:.5)+5*s;oy=H*(wide?.47:.5)-(wide?165:195)*s;still();draw();
+};
+const tick=ts=>{const dt=Math.min(.1,(ts-last)/1000);last=ts;if(play&&seen){t+=dt*1.6;if(t>=F.length-1)t=0;draw()}requestAnimationFrame(tick)};
+const btn=()=>{$('pause').innerHTML=play?two('Зогсоох','Pause'):two('Тоглуулах','Play')};
+$('pause').onclick=()=>{play=!play;btn()};
+$('lang').onclick=()=>{setL(root.dataset.l==='mn'?'en':'mn');still();draw()};
+btn();
+const ro=new ResizeObserver(size);ro.observe(cv);
+const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(cv);
+document.fonts?.load('800 18px Overpass','Өө').then(()=>{still();draw()}).catch(()=>{});
+size();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
